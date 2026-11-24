@@ -1,12 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Тесты исправлений финального аудита (пункты 1–4):
-1. Запрет смешения разных дат в /api/wave2/anova_report и analyze_wave2_dataset (+ кириллица и DW_g/FW_g).
-2. Защита от XSS в /wave2_image/{filename}, создание uti_cache и закрытие Image.open.
-3. Потокобезопасность Wave2Storage, защита архивных строк в delete_record и отказ перезаписи при сбое чтения.
-4. Отсутствие синтетического fallback T_Air_C=24.0, пересчёт Delta_T_C в grab_uti_thermal,
-   синхронизация Moisture_V и Water_Dose_ml когорты, валидация пустого thermal_file.filename.
-"""
+"""Интеграционные тесты конвейера станции: потокобезопасность, расчёт Delta_T и валидация."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime

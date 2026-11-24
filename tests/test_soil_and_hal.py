@@ -1,12 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Тесты исправления почвенного канала ADS1115 и удаления тихих синтетических заглушек (Point 2):
-- web_station / wave2_ui не записывают напряжение шины климата (3.30 В) как Moisture_V / Moisture_Pct
-- K1, P1, R1 (has_probe=True) опрашивают get_soil_sensor().read_moisture(..., allow_all_cohorts=True)
-- Горшки без датчика и неподключенный АЦП возвращают '--' без утечки предыдущего горшка (_LAST_VALID_SOIL)
-- RealSHT30 / RealADS1115 / calc_vpd / _read_climate_sync не подставляют синтетические константы при сбое
-- api/routes/measurements.py удаляет Opt_File / Thermal_File по заголовку и использует V_DRY/V_WET
-"""
+"""Тесты аппаратного уровня HAL: калибровка почвенного канала ADS1115 и опрос сенсоров."""
 
 import csv
 import io
