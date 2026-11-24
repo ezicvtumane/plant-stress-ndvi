@@ -128,7 +128,7 @@ CSV_HEADER_WAVE2 = [
 def calculate_water_dose(current_weight: Any, target_weight: float = 100.0, pla_cm2: Optional[float] = None) -> Optional[float]:
     """
     Расчет дефицита полива (мл) до целевой массы сосуда.
-    По итогам аудита (Option A) активный конвейер Волны 2 передает pla_cm2=None
+    В активном конвейере Волны 2 по умолчанию передаётся pla_cm2=None
     (целевая масса строго 100.0 г); опциональный параметр pla_cm2 сохранен для
     исследовательских расчетов (+ round(pla_cm2 * 0.06, 1) при явной передаче).
     """

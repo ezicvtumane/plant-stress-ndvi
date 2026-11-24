@@ -106,7 +106,7 @@ def test_cwsi_calculation():
 
 
 def test_ndvi_artifact_pixel_filtering():
-    """P0-2: Verify that boundary/saturation artifacts (0.0 and 1.0) are filtered from mean and std."""
+    """Verify that boundary/saturation artifacts (0.0 and 1.0) are filtered from mean and std."""
     processor = NDVIProcessor(k_factor=1.0)
     
     ambient = np.zeros((10, 10), dtype=np.uint8)

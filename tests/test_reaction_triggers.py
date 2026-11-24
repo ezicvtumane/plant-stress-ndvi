@@ -32,7 +32,7 @@ client = TestClient(web_station.app)
 
 
 # ------------------------------------------------------------------------------
-# ЗАДАЧА 1: Логика триггера «Реакция» (<= 2) и единый путь классификации
+# Логика триггера «Реакция» (<= 2) и единый путь классификации
 # ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize(
@@ -85,7 +85,7 @@ def test_task1_missing_pot_records_return_insufficient_data():
 
 
 # ------------------------------------------------------------------------------
-# ЗАДАЧА 2: Запрет подстановки тургора = 4 для пропущенных измерений
+# Запрет подстановки тургора = 4 для пропущенных измерений
 # ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("raw_val", [None, "", "  ", "--", "nan", "NaN", "None", "null", "0", "5", "abc"])
@@ -169,7 +169,7 @@ def test_task2_ui_card_4_buttons_default_missing_and_table_preserves_missing():
 
 
 # ------------------------------------------------------------------------------
-# ЗАДАЧА 3: Интеграционные тесты активного пути
+# Интеграционные тесты активного пути
 # web_station.py -> core/wave2_manager.py -> core/wave2_ui.py -> Решение о поливе
 # ------------------------------------------------------------------------------
 
@@ -287,7 +287,7 @@ def test_task3_end_to_end_pipeline_turgor_trigger_and_blocking(mock_capture_hw):
 
 def test_task3_missing_control_baseline_blocks_prevention_trigger(mock_capture_hw):
     """
-    P0.3: Отсутствие контрольных температур K1-K6 не допускает перехода на
+    Отсутствие контрольных температур K1-K6 не допускает перехода на
     неподтвержденный абсолютный порог ΔT >= +0.6°C и блокирует полив Превенции.
     """
     from docs.wave2.config_wave2 import evaluate_cluster_triggers
@@ -359,7 +359,7 @@ def test_task3_missing_control_baseline_blocks_prevention_trigger(mock_capture_h
 
 @pytest.mark.parametrize("bad_turgor", ["abc", "0", "9", "nan"])
 def test_task3_e2e_invalid_turgor_strings_do_not_coerce_to_4(mock_capture_hw, bad_turgor):
-    """P0.3: Нечисловые и некорректные строки Turgor_Score на веб-эндпоинтах сохраняются как '--'."""
+    """Нечисловые и некорректные строки Turgor_Score на веб-эндпоинтах сохраняются как '--'."""
     res = client.post("/api/wave2/capture_and_save", data={
         "pot_id": "R1",
         "weight_g": "95.0",
@@ -383,7 +383,7 @@ def test_task3_e2e_invalid_turgor_strings_do_not_coerce_to_4(mock_capture_hw, ba
 
 
 def test_task2_config_wave2_handles_missing_and_string_placeholders():
-    """P0.2: evaluate_cluster_triggers в config_wave2.py безопасно обрабатывает '--', '' и строки."""
+    """evaluate_cluster_triggers в config_wave2.py безопасно обрабатывает '--', '' и строки."""
     from docs.wave2.config_wave2 import evaluate_cluster_triggers
 
     daily = {

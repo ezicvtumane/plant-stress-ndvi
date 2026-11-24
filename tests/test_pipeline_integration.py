@@ -119,14 +119,14 @@ def test_wave2_image_view_escapes_xss_and_creates_uti_cache():
             os.remove(os.path.join(cache_dir, fn))
         os.rmdir(cache_dir)
 
-    bmp_path = os.path.join(web_station.STATIC_DIR, "audit_test_cache.bmp")
+    bmp_path = os.path.join(web_station.STATIC_DIR, "cache_test_sample.bmp")
     with Image.new("RGB", (24, 24), color=(10, 120, 200)) as im:
         im.save(bmp_path, format="BMP")
 
-    bmp_resp = client.get("/wave2_image/audit_test_cache.bmp")
+    bmp_resp = client.get("/wave2_image/cache_test_sample.bmp")
     assert bmp_resp.status_code == 200
     assert bmp_resp.headers["content-type"].startswith("image/jpeg")
-    assert os.path.isfile(os.path.join(cache_dir, "audit_test_cache.jpg"))
+    assert os.path.isfile(os.path.join(cache_dir, "cache_test_sample.jpg"))
 
 
 def test_wave2_storage_lock_archive_delete_guard_and_read_error_safety():

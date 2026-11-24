@@ -63,7 +63,7 @@ def _make_balanced_records(
     return records
 
 
-def test_task7_engine_strict_balanced_vs_unbalanced_and_descriptive():
+def test_dospekhov_engine_strict_balanced_vs_unbalanced_and_descriptive():
     cohorts = [("Control", "K"), ("Prevention", "P"), ("Reaction", "R")]
     blocks = ["Блок 1", "Блок 2", "Блок 3"]
     rows = []
@@ -137,7 +137,7 @@ def test_task7_engine_strict_balanced_vs_unbalanced_and_descriptive():
     assert res_tiny["exploratory_one_way"] is None
 
 
-def test_task7_incomplete_slice_marks_report_with_warning_banner(tmp_path):
+def test_dospekhov_incomplete_slice_marks_report_with_warning_banner(tmp_path):
     # Only 12 pots (blocks 1 & 2) -> incomplete 12/18
     records = [r for r in _make_balanced_records() if not r["ID"].endswith(("5", "6"))]
     static_dir = tmp_path / "static"
@@ -157,7 +157,7 @@ def test_task7_incomplete_slice_marks_report_with_warning_banner(tmp_path):
     assert "НЕ подтверждающий анализ" in report_text
 
 
-def test_task7_violated_grcbd_exploratory_p_never_triggers_confirmatory_prevention_alert(tmp_path):
+def test_dospekhov_violated_grcbd_exploratory_p_never_triggers_confirmatory_prevention_alert(tmp_path):
     # Incomplete 12/18 slice where Prevention has strong ΔΔT >= +1.5°C and exploratory p < 0.05
     records = [r for r in _make_balanced_records(k_dt=0.0, p_dt=2.0, r_dt=0.0) if not r["ID"].endswith(("5", "6"))]
     res = analyze_wave2_dataset(records, static_dir=str(tmp_path / "st"), docs_dir=str(tmp_path / "dc"))
@@ -169,7 +169,7 @@ def test_task7_violated_grcbd_exploratory_p_never_triggers_confirmatory_preventi
     assert res["phase"] == "grcbd_violated"
 
 
-def test_task7_duplicate_pots_collapsed_and_report_annotated(tmp_path):
+def test_dospekhov_duplicate_pots_collapsed_and_report_annotated(tmp_path):
     records = _make_balanced_records()
     # Add two duplicate pot measurements (last value wins -> 18 unique GRCBD)
     records.append({**records[0], "Weight_g": 135.5})
@@ -188,7 +188,7 @@ def test_task7_duplicate_pots_collapsed_and_report_annotated(tmp_path):
     assert "свёрнуто 2 дублирующих записей `pot_id`" in report_text
 
 
-def test_task7_reaction_trigger_requires_quorum_not_mean(tmp_path):
+def test_dospekhov_reaction_trigger_requires_quorum_not_mean(tmp_path):
     # Case A: 3 plants turgor=1, 3 plants turgor=4 -> mean = 2.5 (old rule triggered!), quorum = 3/6 (<4)
     records_no_quorum = _make_balanced_records(r_turgors=[1, 1, 1, 4, 4, 4])
     res_a = analyze_wave2_dataset(
@@ -211,7 +211,7 @@ def test_task7_reaction_trigger_requires_quorum_not_mean(tmp_path):
     assert "4/6" in res_b["verdict"]
 
 
-def test_task7_prevention_alert_requires_positive_ddt_direction_and_quorum(tmp_path):
+def test_dospekhov_prevention_alert_requires_positive_ddt_direction_and_quorum(tmp_path):
     # Inverted direction: Control warmer (+1.5°C) than Prevention (-0.5°C) -> high F, p <= 0.05, NO alert!
     records_inverted = _make_balanced_records(k_dt=1.5, p_dt=-0.5, r_dt=0.0)
     res_inv = analyze_wave2_dataset(
@@ -236,7 +236,7 @@ def test_task7_prevention_alert_requires_positive_ddt_direction_and_quorum(tmp_p
     assert "6/6" in res_pos["verdict"]
 
 
-def test_task7_standalone_dospekhov_script_strict_grcbd_and_posthoc():
+def test_dospekhov_standalone_dospekhov_script_strict_grcbd_and_posthoc():
     mod = _load_dospekhov_script()
     df_ref = mod.generate_reference_dataset()
     assert len(df_ref) == 19

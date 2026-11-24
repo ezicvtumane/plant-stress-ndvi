@@ -152,7 +152,7 @@ class NDVIProcessor:
                 "k_factor": round(self.k_factor, 4)
             }
         else:
-            # P0-2: Filter out division and saturation artifacts (ndvi <= 0.0 or ndvi >= 1.0)
+            # Filter out division and saturation artifacts (ndvi <= 0.0 or ndvi >= 1.0)
             valid_pixels = plant_pixels[(plant_pixels > 0.0) & (plant_pixels < 1.0)]
             rejected_count = int(total_plant_pixels - len(valid_pixels))
             rejected_ratio = float(rejected_count / total_plant_pixels) if total_plant_pixels > 0 else 0.0

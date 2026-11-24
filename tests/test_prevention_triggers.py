@@ -29,7 +29,7 @@ from core.wave2_ui import render_wave2_active_pot_card
 from core.dashboard_view import build_review_view
 
 
-def test_task4_nov9_primary_images_exist_and_match_ids():
+def test_verify_nov9_primary_images_exist_and_match_ids():
     """Все 38 ссылок от 09.11 в measurements_wave2.csv физически существуют, валидны и без тестовых заглушек."""
     exp_dir = os.path.join(PROJECT_ROOT, "data", "experiments", "exp_1792918800")
     csv_path = os.path.join(exp_dir, "measurements_wave2.csv")
@@ -85,7 +85,7 @@ def test_task6_pots_catalog_design_alignment():
 
 
 def test_task10_calculate_water_dose_with_and_without_pla_option_a():
-    """P1.1: Проверка расчёта дозы (PLA=0, >0, None, отсутствует вес, отрицательная/невалидная PLA)."""
+    """Проверка расчёта дозы (PLA=0, >0, None, отсутствует вес, отрицательная/невалидная PLA)."""
     assert calculate_water_dose(92.5, 100.0) == 7.5
     assert calculate_water_dose(92.5, 100.0, pla_cm2=None) == 7.5
     assert calculate_water_dose(92.5, 100.0, pla_cm2=0.0) == 7.5
@@ -196,7 +196,7 @@ def test_task9_cwsi_nwsb_ols_recalculation():
 
 
 def test_task8_kbal_calibration_profiles_versioned():
-    """P1.6: Конфигурация k_bal явно хранит версии калибровки для Серии 1 (C270) и Серии 2 (IMX179)."""
+    """Конфигурация k_bal явно хранит версии калибровки для Серии 1 (C270) и Серии 2 (IMX179)."""
     import src.config as cfg
     from core.wave2_manager import WAVE2_EXPERIMENT_META
 
@@ -219,8 +219,8 @@ def _make_test_image_bytes(fmt: str = "JPEG", size: tuple[int, int] = (16, 16)) 
     return buf.getvalue()
 
 
-def test_task4_verify_image_links_script_real_and_broken_cases(tmp_path):
-    """P1.4: CLI-скрипт verify_wave2_image_links корректно проверяет реальный День 0 и ловит missing/ambiguous."""
+def test_verify_verify_image_links_script_real_and_broken_cases(tmp_path):
+    """CLI-скрипт verify_wave2_image_links корректно проверяет реальный День 0 и ловит missing/ambiguous."""
     from scripts.verify_wave2_image_links import verify_image_links
 
     real_rep = verify_image_links(date_filter="2026-11-09")
@@ -250,8 +250,8 @@ def test_task4_verify_image_links_script_real_and_broken_cases(tmp_path):
     assert bad_rep["counts"]["unlinked"] == 1
 
 
-def test_p1_3_verify_image_links_full_pillow_decode_and_corruption_cases(tmp_path):
-    """P1.3: Полное декодирование через Pillow отлавливает усечённые, header-only, пустые и подменённые файлы."""
+def test_pillow_verify_image_links_full_pillow_decode_and_corruption_cases(tmp_path):
+    """Полное декодирование через Pillow отлавливает усечённые, header-only, пустые и подменённые файлы."""
     import hashlib
     from pathlib import Path
     from PIL import ImageFile
@@ -548,7 +548,7 @@ def test_prevention_recovery_phase_persistence_on_next_day():
 
 
 def test_download_csv_serves_wave2_measurements():
-    """Проверка п. 2 аудита: эндпоинт /download/csv отдаёт реальный measurements_wave2.csv, а не пустой measurements.csv."""
+    """Проверка: эндпоинт /download/csv отдаёт реальный measurements_wave2.csv, а не пустой measurements.csv."""
     import shutil
     from fastapi.testclient import TestClient
     from core.experiments import get_experiment_manager

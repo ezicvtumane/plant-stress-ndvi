@@ -61,7 +61,7 @@ def test_core_dependencies_declared_and_importable():
         importlib.import_module(mod_name)
 
 
-def test_ci_workflow_covers_audit_branches_and_reproducibility():
+def test_ci_workflow_branches_and_reproducibility():
     """CI workflow должен запускаться на main и fix/**, использовать headless MPL и проверять чистоту дерева."""
     ci_text = (PROJECT_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "main" in ci_text

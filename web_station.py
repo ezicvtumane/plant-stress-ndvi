@@ -2069,7 +2069,7 @@ async def index(
         conf = BATCH_CONFIG.get(stage_key, BATCH_CONFIG['stage1'])
         all_sessions = BATCH_STATE.get('sessions', [])
 
-        # Комплексный аудит серии: проверка дубликатов и пропуска массы
+        # Проверка серии: дубликаты ID и пропуски массы
         det_ids = [s.get('aruco_id') for s in all_sessions if s.get('aruco_id') is not None]
         id_counts = {cid: det_ids.count(cid) for cid in set(det_ids)}
         dup_cids = [cid for cid, cnt in id_counts.items() if cnt > 1]
@@ -2225,7 +2225,7 @@ async def index(
         conf = BATCH_CONFIG.get(stage_key, BATCH_CONFIG['stage1'])
         verified = BATCH_STATE.get('verified_data', [])
 
-        # Комплексный аудит верифицированной серии
+        # Проверка верифицированной серии
         v_det_ids = [item.get('detected_id') for item in verified if item.get('detected_id') is not None]
         v_id_counts = {cid: v_det_ids.count(cid) for cid in set(v_det_ids)}
         v_dup_cids = [cid for cid, cnt in v_id_counts.items() if cnt > 1]
@@ -3661,7 +3661,7 @@ async def handle_wave2_update_record(
 
         delta_t = calculate_delta_t(parsed_t_leaf, effective_t_air)
 
-        # Option A (аудит): авто-поправка PLA отключена, целевая масса строго 100.0 г
+        # Фиксированная целевая масса полива: авто-поправка по PLA отключена (строго 100.0 г)
         raw_deficit = calculate_water_dose(parsed_weight, 100.0)
 
         soil_explicitly_cleared = bool(moisture_pct and moisture_pct.strip() == "--")

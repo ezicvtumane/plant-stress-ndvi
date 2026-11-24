@@ -96,7 +96,7 @@
 
 ---
 
-### 5. Первичные материальные свидетельства (Audit Trail)
+### 5. Первичные материальные свидетельства (Первичные протоколы)
 
 * **Рукописный протокол срезки и сушки:** [24_wave2_biomass_harvest_raw_sheet_handwritten.jpg](images/24_wave2_biomass_harvest_raw_sheet_handwritten.jpg) — оригинал рабочего журнала с фиксацией обеих колонок (FW и DW).
 * **Машиночитаемый датасет биомассы:** [biomass_harvest_wave2.csv](../../data/experiments/exp_1792918800/biomass_harvest_wave2.csv) — 18 строк с полным набором физиологических параметров.

@@ -64,10 +64,10 @@ def _make_day_records(
 
 
 # ==============================================================================
-# P0.1 — Валидация ID горшка и запрет полива по неизвестным/пустым ID
+# Валидация ID горшка и запрет полива по неизвестным/пустым ID
 # ==============================================================================
 
-def test_p01_known_cohorts_and_explicit_exceptions():
+def test_pot_id_known_cohorts_and_explicit_exceptions():
     """Известные горшки Control/Prevention/Reaction и явные исключения X0/C20 обрабатываются строго по каталогу."""
     # Готовый синхронный контроль (6/6) и сработавшие триггеры Превенции/Реакции
     recs = _make_day_records([0.0] * 6, p_dt=1.2, r_turgor=2)
@@ -117,7 +117,7 @@ def test_p01_known_cohorts_and_explicit_exceptions():
     "bad_pot_id",
     ["", "   ", None, False, True, "POT99", "K0", "K7", "K9", "P0", "P7", "R0", "R7", "X1", "C1", "C21", "UNKNOWN", "Контроль"],
 )
-def test_p01_unknown_and_empty_ids_never_allowed_watering(bad_pot_id):
+def test_pot_id_unknown_and_empty_ids_never_allowed_watering(bad_pot_id):
     """Ни пустой ID, ни произвольная строка не классифицируются как Control и не получают разрешение на полив."""
     recs = _make_day_records([0.0] * 6, p_dt=1.5, r_turgor=1)
     cluster = evaluate_cohort_cluster_status(recs)
@@ -140,7 +140,7 @@ def test_p01_unknown_and_empty_ids_never_allowed_watering(bad_pot_id):
 
 
 @pytest.mark.parametrize("bad_pot_id", ["", "   ", "POT99", "K9", "X1", "C21", "ANY_STRING"])
-def test_p01_wave2_endpoints_reject_invalid_pot_ids(monkeypatch, bad_pot_id):
+def test_pot_id_wave2_endpoints_reject_invalid_pot_ids(monkeypatch, bad_pot_id):
     """Все 6 POST-эндпоинтов Wave 2 отклоняют неизвестные/пустые pot_id до вызова железа и записи в CSV."""
     hardware_calls = []
 
@@ -188,7 +188,7 @@ def test_p01_wave2_endpoints_reject_invalid_pot_ids(monkeypatch, bad_pot_id):
 
 
 @pytest.mark.parametrize("special_id", ["X0", "C20", "х0", "с20"])
-def test_p01_capture_and_save_accepts_x0_c20_explicitly(monkeypatch, special_id):
+def test_pot_id_capture_and_save_accepts_x0_c20_explicitly(monkeypatch, special_id):
     """capture_and_save явно принимает исключения X0 и C20 и нормализует кириллицу."""
     monkeypatch.setattr(
         web_station,
@@ -217,10 +217,10 @@ def test_p01_capture_and_save_accepts_x0_c20_explicitly(monkeypatch, special_id)
 
 
 # ==============================================================================
-# P0.2 — Кворум контрольного базиса (>= 4/6) и запрет несинхронных/неполных решений
+# Кворум контрольного базиса (>= 4/6) и запрет несинхронных/неполных решений
 # ==============================================================================
 
-def test_p02_quorum_constant_is_documented_and_consistent():
+def test_quorum_quorum_constant_is_documented_and_consistent():
     """Минимум 4/6 зафиксирован и в ergonomic rules, и в метаданных Wave 2."""
     assert CONTROL_BASELINE_MIN_QUORUM == 4
     assert WAVE2_EXPERIMENT_META["control_baseline_min_quorum"] == 4
@@ -228,7 +228,7 @@ def test_p02_quorum_constant_is_documented_and_consistent():
 
 
 @pytest.mark.parametrize("valid_k_count", [0, 1, 2, 3])
-def test_p02_insufficient_control_baseline_blocks_prevention(valid_k_count):
+def test_quorum_insufficient_control_baseline_blocks_prevention(valid_k_count):
     """0/6, 1/6, 2/6, 3/6 замеров Контроля (включая ранее допускавшийся 1/6) блокируют Превенцию."""
     k_vals = [0.2] * valid_k_count + [None] * (6 - valid_k_count)
     records = _make_day_records(k_vals, p_dt=2.5)  # ΔΔT был бы +2.3°C >= +0.6°C, но базис неполный!
@@ -259,7 +259,7 @@ def test_p02_insufficient_control_baseline_blocks_prevention(valid_k_count):
 
 
 @pytest.mark.parametrize("valid_k_count", [4, 5, 6])
-def test_p02_sufficient_control_quorum_enables_prevention(valid_k_count):
+def test_quorum_sufficient_control_quorum_enables_prevention(valid_k_count):
     """При 4/6, 5/6 и 6/6 валидных синхронных замерах Контроля базис готов и триггер Превенции работает."""
     k_dts = [0.2 + 0.1 * i for i in range(valid_k_count)]
     expected_mean = round(sum(k_dts) / valid_k_count, 2)
@@ -291,7 +291,7 @@ def test_p02_sufficient_control_quorum_enables_prevention(valid_k_count):
     assert cfg_res["prevention_triggered"] is True
 
 
-def test_p02_na_and_missing_markers_never_imputed():
+def test_quorum_na_and_missing_markers_never_imputed():
     """None, '', '--', 'NA', 'NaN', math.nan, bool не заменяются нулями или средними."""
     q_res = evaluate_control_baseline_quorum([0.5, 0.5, 0.5, None, "", "--", "NA", "NaN", float("nan"), True, False])
     assert q_res["measured_count"] == 3
@@ -306,7 +306,7 @@ def test_p02_na_and_missing_markers_never_imputed():
     assert status["prevention"]["triggered"] is False
 
 
-def test_p02_desynchronized_control_and_prevention_dates_blocked():
+def test_quorum_desynchronized_control_and_prevention_dates_blocked():
     """Рассинхронизированные замеры (K вчера / P сегодня или разные даты внутри K) блокируют расчёт ΔΔT."""
     # Сценарий 1: все 6 K1–K6 сняты 2026-11-09, а P1–P6 сняты 2026-11-10
     records_diff_days = _make_day_records(
@@ -335,7 +335,7 @@ def test_p02_desynchronized_control_and_prevention_dates_blocked():
     assert st2["prevention"]["triggered"] is False
 
 
-def test_p02_ui_table_groups_day1_records_by_calendar_day():
+def test_quorum_ui_table_groups_day1_records_by_calendar_day():
     """Таблица Wave 2 группирует замеры одного дня по дате YYYY-MM-DD, а не посекундно."""
     records = _make_day_records([0.0] * 6, p_dt=1.5, r_turgor=4)
     for idx, rec in enumerate(records, start=1):
