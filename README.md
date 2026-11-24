@@ -13,7 +13,7 @@
 [![Сириус: Большие вызовы](https://img.shields.io/badge/Сириус-Большие%20вызовы%202025%2F2026-00a499.svg)](https://konkurs.sochisirius.ru/)
 [![Направление](https://img.shields.io/badge/Трек-Агропромышленные%20и%20биотехнологии-008276.svg)](https://konkurs.sochisirius.ru/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![Tests: pytest](https://img.shields.io/badge/Tests-153%20passed-brightgreen.svg)]()
+[![Tests: pytest](https://img.shields.io/badge/Tests-172%20passed-brightgreen.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Hardware: Orange Pi 4 Pro](https://img.shields.io/badge/Platform-Orange%20Pi%204%20Pro-orange.svg)]()
 
@@ -63,7 +63,7 @@
   * Зонд зоны постоянной вегетации (Xiaomi BLE / Sensirion SHT30): фоновые $T_{\text{ambient}}$, $RH_{\text{ambient}}$ и дефицит упругости пара ($VPD$);
   * Внутренний зонд бокса: Sensirion SHT30 (шина I2C-0, адрес `0x44`) на шлейфе у уровня полога;
   * Аналоговый почвенный сенсор: емкостной датчик v1.2, подключенный к 16-битному АЦП ADS1115 (дискретность 0.125 мВ/LSB).
-* **Вычислительный узел:** Одноплатный компьютер Orange Pi 4 Pro V1.3.2 (Armbian Linux 6.1, оверлей `sun60i-a733-i2c0.dtbo`). Электроника и одноплатный компьютер вынесены в модульные 3D-печатные корпуса (PETG-пластик, печать на Creality) для защиты от влаги, активного охлаждения и исключения паразитной засветки.
+* **Вычислительный узел:** Одноплатный компьютер Orange Pi 4 Pro V1.3.2 (процессор Allwinner A733, Armbian Linux 6.1-sun60i, оверлей `sun60i-a733-i2c0.dtbo`). Электроника и одноплатный компьютер вынесены в модульные 3D-печатные корпуса (PETG-пластик, печать на Creality) для защиты от влаги, активного охлаждения и исключения паразитной засветки.
 
 ```
  [Образец в фотометрическом боксе]
