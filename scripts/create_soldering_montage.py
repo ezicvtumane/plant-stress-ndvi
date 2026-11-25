@@ -13,7 +13,7 @@ if sys.platform == "win32":
 
 ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
-src_folder = Path(r"C:\Users\Администратор\Documents\Проект_Большие_Вызовы_2026_NDVI\04_Фотоархив_и_Медиа\Агротехнологии фото\Фотосессия\Видео пайки и отладки")
+src_folder = Path(os.environ.get("PLANTSTATION_RAW_VIDEO_DIR", str(Path(__file__).resolve().parent.parent / "media" / "raw_video")))
 repo_dir = Path(__file__).resolve().parent.parent
 out_media_dir = repo_dir / "media" / "process"
 out_media_dir.mkdir(parents=True, exist_ok=True)
