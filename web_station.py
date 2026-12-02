@@ -96,6 +96,14 @@ from core.wave2_ui import (
     render_wave2_channels_card
 )
 from core.wave2_anova import analyze_wave2_dataset
+from core.spectral_demo import (
+    SpectralDemoStorage,
+    compute_spectral_demo_channels,
+    render_spectral_demo_card,
+    render_spectral_demo_channels_card,
+    render_spectral_demo_table,
+    safe_imwrite,
+)
 
 def ensure_wave2_registered(data_dir: str):
     try:
@@ -135,6 +143,7 @@ for _ph_name, _ph_label in [
     ('last_red.jpg', 'Канал 1: Red 660 нм'),
     ('last_nir.jpg', 'Канал 2: NIR 850 нм'),
     ('last_ndvi.jpg', 'Канал 3: Карта NDVI'),
+    ('last_full_vis.jpg', 'Канал 4: Живой вид (VIS / Full)'),
 ]:
     _p_path = os.path.join(STATIC_DIR, _ph_name)
     if not os.path.exists(_p_path):
@@ -209,6 +218,8 @@ CSV_LOG = os.path.join(DATA_DIR, 'measurements.csv')
 
 # Текущая активная сессия одиночного замера
 PENDING_SESSION = None
+_DEMO_STATE_LOCK = threading.RLock()
+PENDING_FULL_VIS_FRAME = None
 
 # Каталог 5 ключевых когорт единого эксперимента (+ калибровочный стенд №0)
 # Цвета строго синхронизированы с цветной рамкой ArUco-маркеров на кассетах:
@@ -1748,6 +1759,66 @@ async def index(
     experiments = exp_mgr.get_experiments()
     active_csv = exp_mgr.get_active_csv_path()
 
+    # --- ВЕТВЛЕНИЕ: СПЕКТРАЛЬНАЯ ЛАБОРАТОРИЯ (4 КАНАЛА) ---
+    is_spectral_demo = (
+        stage == 'spectral_demo'
+        or active_exp.get('design_type') == 'spectral_demo'
+        or 'spectral_demo' in str(active_exp.get('id', '')).lower()
+        or str(active_exp.get('id', '')).startswith('exp_demo_')
+    )
+    if is_spectral_demo:
+        demo_storage = SpectralDemoStorage(DATA_DIR, active_exp.get('folder', 'exp_1'))
+        demo_records = demo_storage.load_all_records()
+        last_lbl = demo_records[-1].get('Sample_Label', '') if demo_records else ''
+        with _DEMO_STATE_LOCK:
+            has_pending_vis = PENDING_FULL_VIS_FRAME is not None
+
+        demo_banner = ''
+        demo_msg_map = {
+            'demo_vis_ok': ('#0284c7', '📸 Живой кадр (VIS / Full Spectrum) снят! Закройте дверцу бокса и нажмите Шаг 2.'),
+            'demo_saved': ('#10b981', '✅ Образец снят: сохранены 4 канала (Full/VIS, Red 660, NIR 850, NDVI) и коллаж 2×2.'),
+            'demo_deleted': ('#dc2626', '🗑️ Замер удалён из журнала серии.'),
+            'exp_created': ('#10b981', '🌱 Создана новая серия спектральной верификации (4 канала)!'),
+            'exp_switched': ('#0284c7', '🔄 Серия опытов переключена!'),
+            'demo_err': ('#ef4444', '❌ Ошибка съёмки. Проверьте подключение камеры и повторите попытку.'),
+        }
+        if msg in demo_msg_map:
+            b_col, b_txt = demo_msg_map[msg]
+            demo_banner = f'<div style="background:{b_col}; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; margin-bottom:14px; text-align:center;">{b_txt}</div>'
+
+        demo_card_html = render_spectral_demo_card(
+            {'t_c': cur_t, 'rh_pct': cur_rh},
+            has_pending_full_vis=has_pending_vis,
+            last_label=last_lbl,
+        )
+        demo_channels_html = render_spectral_demo_channels_card(t_now)
+        demo_table_html = render_spectral_demo_table(demo_records)
+
+        templates = Jinja2Templates(directory=os.path.join(BASE_DIR, 'templates'))
+        return templates.TemplateResponse(request=request, name='dashboard.html', context={
+            'request': request,
+            'slots_html': '',
+            'progress_html': f"<div style='font-size:13px; font-weight:700; color:#0f766e;'>Образцов в серии: {len(demo_records)}</div>",
+            'main_content': '',
+            'grid_top_content': demo_card_html + demo_channels_html,
+            'table_html': demo_table_html,
+            'status_banner': demo_banner,
+            'bg_color': '#ffffff',
+            'stage': 'spectral_demo',
+            'phase': 'spectral_demo',
+            'cur_t': cur_t,
+            'cur_rh': cur_rh,
+            'cur_vpd': cur_vpd,
+            'cur_v': cur_v,
+            'box_t': box_t,
+            'box_rh': box_rh,
+            'active_exp': active_exp,
+            'experiments': experiments,
+            'rows_count': len(demo_records),
+            'win_t': win_t,
+            'win_rh': win_rh,
+        })
+
     # --- ВЕТВЛЕНИЕ: ВТОРАЯ ВОЛНА (ОГУРЕЦ GRCBD) ---
     is_wave2 = (
         stage == 'wave2' or
@@ -3069,9 +3140,10 @@ async def handle_experiment_create(request: Request):
     name = form.get('name', '').strip()
     plant = form.get('plant', '').strip()
     desc = form.get('description', '').strip()
+    design_type = form.get('design_type', 'standard').strip()
     if name:
         exp_mgr = get_experiment_manager(DATA_DIR)
-        exp_mgr.create_experiment(name, plant, desc)
+        exp_mgr.create_experiment(name, plant, desc, design_type=design_type)
     return RedirectResponse(url='/?msg=exp_created', status_code=303)
 
 @app.get('/download/experiment_zip')
@@ -3139,8 +3211,8 @@ def enhance_channel_preview(frame_bgr: np.ndarray, is_red: bool = True) -> np.nd
         print(f"[Enhance Preview Error]: {e}", flush=True)
         return frame_bgr
 
-def do_hardware_capture_wave2(pot_id: str):
-    """Аппаратная съемка NoIR IMX179 для одиночного горшка Волны 2."""
+def _run_calibrated_dual_strobe():
+    """Общий аппаратный строб-захват калиброванных каналов NIR 850 нм и RED 660 нм (IMX179)."""
     def set_v4l2_exposure(exp_val, gain_val):
         try:
             subprocess.run(['v4l2-ctl', '-d', '/dev/video0', '-c', 'auto_exposure=1'], check=False)
@@ -3204,7 +3276,7 @@ def do_hardware_capture_wave2(pot_id: str):
         try:
             rc.set_nir(False)
             rc.set_red(False)
-            cap.grab()  # Гарантируем активный поток UVC до переключения V4L2-экспозиции
+            cap.grab()
 
             # 1. Канал NIR 850 нм (10000 / gain 120, темновой кадр ДО включения диодов, 2-кадровое усреднение)
             ret_n, nir_raw, amb_nir, frame_nir = capture_band_averaged(
@@ -3218,7 +3290,7 @@ def do_hardware_capture_wave2(pot_id: str):
                 flush_amb=4, n_amb=3, flush_lit=2, n_lit=3,
             )
         except Exception as e:
-            print(f'[Wave 2 Capture Error]: {e}', flush=True)
+            print(f'[Dual Strobe Capture Error]: {e}', flush=True)
         finally:
             try:
                 rc.set_nir(False)
@@ -3230,7 +3302,6 @@ def do_hardware_capture_wave2(pot_id: str):
             except Exception as e:
                 logger.debug(f"v4l2-ctl reset auto_exposure notice: {e}")
 
-    # Разделение каналов и вычитание фонового света с согласованием формы
     fallback_shape = (720, 1280)
     for arr in (nir_raw, red_raw, amb_nir, amb_red):
         if arr is not None:
@@ -3251,6 +3322,33 @@ def do_hardware_capture_wave2(pot_id: str):
 
     red_channel = np.maximum(0.0, red_raw - amb_red)
     nir_channel = np.maximum(0.0, nir_raw - amb_nir)
+    return {
+        "ret_n": ret_n,
+        "ret_r": ret_r,
+        "red_raw": red_raw,
+        "nir_raw": nir_raw,
+        "amb_red": amb_red,
+        "amb_nir": amb_nir,
+        "red_channel": red_channel,
+        "nir_channel": nir_channel,
+        "frame_red": frame_red,
+        "frame_nir": frame_nir,
+    }
+
+
+def do_hardware_capture_wave2(pot_id: str):
+    """Аппаратная съемка NoIR IMX179 для одиночного горшка Волны 2."""
+    cap_res = _run_calibrated_dual_strobe()
+    red_channel = cap_res["red_channel"]
+    nir_channel = cap_res["nir_channel"]
+    frame_red = cap_res["frame_red"]
+    frame_nir = cap_res["frame_nir"]
+    nir_raw = cap_res["nir_raw"]
+    amb_nir = cap_res["amb_nir"]
+    red_raw = cap_res["red_raw"]
+    amb_red = cap_res["amb_red"]
+    ret_n = cap_res["ret_n"]
+    ret_r = cap_res["ret_r"]
     try:
         np.savez(os.path.join(DATA_DIR, 'last_raw_channels.npz'), red=red_channel, nir=nir_channel)
     except Exception as e:
@@ -4277,6 +4375,177 @@ async def handle_wave2_upload_thermal(
         return JSONResponse({'status': 'error', 'error': str(e)}, status_code=500)
 
 
+def do_hardware_capture_full_vis():
+    """Захват живого полноспектрального / VIS кадра (светодиоды 660/850 выключены, автоэкспозиция и авто-ББ)."""
+    global PENDING_FULL_VIS_FRAME
+    init_relay()
+    rc = get_relay_controller()
+    frame_vis = None
+
+    with _camera_lock:
+        cap = get_shared_camera()
+        try:
+            rc.set_nir(False)
+            rc.set_red(False)
+            try:
+                subprocess.run(
+                    ['v4l2-ctl', '-d', '/dev/video0', '-c',
+                     'auto_exposure=3,white_balance_automatic=1,focus_automatic_continuous=1'],
+                    check=False,
+                )
+            except Exception as e:
+                logger.debug(f"v4l2-ctl full_vis auto notice: {e}")
+
+            time.sleep(0.25)
+            for _ in range(10):
+                cap.grab()
+            ok, f = cap.read()
+            if ok and f is not None and f.size > 0:
+                frame_vis = f.copy()
+        except Exception as e:
+            print(f'[Full VIS Capture Error]: {e}', flush=True)
+
+    if frame_vis is not None:
+        with _DEMO_STATE_LOCK:
+            PENDING_FULL_VIS_FRAME = frame_vis
+        try:
+            safe_imwrite(os.path.join(STATIC_DIR, 'last_full_vis.jpg'), frame_vis)
+        except Exception as e:
+            logger.warning(f"Failed saving last_full_vis preview: {e}")
+        return True
+    return False
+
+
+def do_hardware_capture_spectral_demo(sample_label: str, exp_folder: str):
+    """Калиброванная 4-канальная съёмка (NDVI, Red 660, NIR 850, Full/VIS) для спектральной лаборатории."""
+    global PENDING_FULL_VIS_FRAME
+    cap_res = _run_calibrated_dual_strobe()
+    red_channel = cap_res["red_channel"]
+    nir_channel = cap_res["nir_channel"]
+    frame_red = cap_res["frame_red"]
+    frame_nir = cap_res["frame_nir"]
+
+    with _DEMO_STATE_LOCK:
+        vis_frame = PENDING_FULL_VIS_FRAME.copy() if PENDING_FULL_VIS_FRAME is not None else None
+        PENDING_FULL_VIS_FRAME = None
+
+    k_bal = get_calibrated_k_bal()
+    safe_lbl = re.sub(r'[^A-Za-z0-9_-]', '_', (sample_label or 'Sample').strip()) or 'Sample'
+    ts_str = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    images, metrics = compute_spectral_demo_channels(
+        red_channel=red_channel,
+        nir_channel=nir_channel,
+        sample_label=sample_label or safe_lbl,
+        full_vis_bgr=vis_frame,
+        k_bal=k_bal,
+    )
+
+    storage = SpectralDemoStorage(DATA_DIR, exp_folder)
+    ndvi_fn = f'{safe_lbl}_{ts_str}_ndvi.jpg'
+    red_fn = f'{safe_lbl}_{ts_str}_red660.jpg'
+    nir_fn = f'{safe_lbl}_{ts_str}_nir850.jpg'
+    full_fn = f'{safe_lbl}_{ts_str}_full_vis.jpg'
+    quad_fn = f'{safe_lbl}_{ts_str}_quad.jpg'
+
+    safe_imwrite(os.path.join(storage.images_dir, ndvi_fn), images['ndvi'])
+    safe_imwrite(os.path.join(storage.images_dir, red_fn), images['red'])
+    safe_imwrite(os.path.join(storage.images_dir, nir_fn), images['nir'])
+    safe_imwrite(os.path.join(storage.images_dir, full_fn), images['full'])
+    safe_imwrite(os.path.join(storage.images_dir, quad_fn), images['quad'])
+
+    try:
+        np.savez_compressed(
+            os.path.join(storage.raw_dir, f'{safe_lbl}_{ts_str}_raw.npz'),
+            red=red_channel,
+            nir=nir_channel,
+        )
+    except Exception as e:
+        logger.warning(f"Spectral demo raw archive warning: {e}")
+
+    # Обновляем превью на главной
+    try:
+        safe_imwrite(os.path.join(STATIC_DIR, 'last_red.jpg'), enhance_channel_preview(frame_red, is_red=True))
+        safe_imwrite(os.path.join(STATIC_DIR, 'last_nir.jpg'), enhance_channel_preview(frame_nir, is_red=False))
+        safe_imwrite(os.path.join(STATIC_DIR, 'last_ndvi.jpg'), images['ndvi'])
+        safe_imwrite(os.path.join(STATIC_DIR, 'last_full_vis.jpg'), images['full'])
+    except Exception as e:
+        logger.warning(f"Spectral demo static preview warning: {e}")
+
+    return {
+        'opt_file': ndvi_fn,
+        'red_file': red_fn,
+        'nir_file': nir_fn,
+        'full_file': full_fn,
+        'quad_file': quad_fn,
+        'metrics': metrics,
+    }
+
+
+@app.post('/api/spectral_demo/capture_full_vis')
+async def handle_spectral_demo_capture_full_vis():
+    ok = await asyncio.to_thread(do_hardware_capture_full_vis)
+    return RedirectResponse(url='/?msg=demo_vis_ok' if ok else '/?msg=demo_err', status_code=303)
+
+
+@app.post('/api/spectral_demo/capture_and_save')
+async def handle_spectral_demo_capture_and_save(
+    sample_label: str = Form("Sample"),
+    condition: str = Form(""),
+    notes: str = Form(""),
+):
+    exp_mgr = get_experiment_manager(DATA_DIR)
+    active_exp = exp_mgr.get_active_experiment()
+    exp_folder = active_exp.get('folder', 'exp_1')
+
+    res = await asyncio.to_thread(do_hardware_capture_spectral_demo, sample_label, exp_folder)
+    box_t, box_rh, _ = await get_climate_sensor().read_climate()
+    vpd_val = calc_vpd(box_t, box_rh)
+
+    storage = SpectralDemoStorage(DATA_DIR, exp_folder)
+    m = res['metrics']
+    storage.append_record({
+        'Timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'Sample_Label': sample_label.strip() or 'Sample',
+        'Condition': condition.strip(),
+        'NDVI_Mean': f"{m['ndvi_mean']:.3f}",
+        'NDVI_Std': f"{m['ndvi_std']:.3f}",
+        'Red_Mean': f"{m['red_mean']:.1f}",
+        'NIR_Mean': f"{m['nir_mean']:.1f}",
+        'PLA_cm2': f"{m['pla_cm2']:.2f}",
+        'T_Air_C': f"{box_t:.1f}" if isinstance(box_t, (int, float)) else '--',
+        'RH_Air_Pct': f"{box_rh:.1f}" if isinstance(box_rh, (int, float)) else '--',
+        'VPD_kPa': f"{vpd_val:.2f}" if isinstance(vpd_val, (int, float)) else '--',
+        'Opt_File': res['opt_file'],
+        'Red_File': res['red_file'],
+        'NIR_File': res['nir_file'],
+        'Full_File': res['full_file'],
+        'Quad_File': res['quad_file'],
+        'Notes': notes.strip(),
+    })
+    return RedirectResponse(url='/?msg=demo_saved', status_code=303)
+
+
+@app.post('/api/spectral_demo/delete_record')
+async def handle_spectral_demo_delete_record(record_id: str = Form(...)):
+    exp_mgr = get_experiment_manager(DATA_DIR)
+    active_exp = exp_mgr.get_active_experiment()
+    storage = SpectralDemoStorage(DATA_DIR, active_exp.get('folder', 'exp_1'))
+    storage.delete_record(record_id)
+    return RedirectResponse(url='/?msg=demo_deleted', status_code=303)
+
+
+@app.get('/download/spectral_demo_csv')
+def download_spectral_demo_csv():
+    exp_mgr = get_experiment_manager(DATA_DIR)
+    active_exp = exp_mgr.get_active_experiment()
+    storage = SpectralDemoStorage(DATA_DIR, active_exp.get('folder', 'exp_1'))
+    if os.path.exists(storage.csv_path):
+        return FileResponse(storage.csv_path, filename=f"{active_exp.get('folder', 'demo')}_spectral.csv", media_type='text/csv')
+    return HTMLResponse('Файл spectral_demo.csv не найден', status_code=404)
+
+
+@app.get('/demo_image/{filename}')
 @app.get('/wave2_image/{filename}')
 async def handle_wave2_image_view(filename: str):
     """

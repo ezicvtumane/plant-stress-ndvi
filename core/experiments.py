@@ -152,8 +152,13 @@ class ExperimentManager:
                 exp_copy = dict(exp)
                 exp_dir = os.path.join(self.exp_base_dir, exp['folder'])
                 wave2_csv = os.path.join(exp_dir, 'measurements_wave2.csv')
+                demo_csv = os.path.join(exp_dir, 'spectral_demo.csv')
                 std_csv = os.path.join(exp_dir, 'measurements.csv')
-                count = self._count_csv_rows(wave2_csv) or self._count_csv_rows(std_csv)
+                count = (
+                    self._count_csv_rows(wave2_csv)
+                    or self._count_csv_rows(demo_csv)
+                    or self._count_csv_rows(std_csv)
+                )
                 exp_copy['count'] = count
                 exp_copy['is_active'] = (exp['id'] == active_id)
                 exp_copy['abs_path'] = exp_dir
@@ -180,15 +185,24 @@ class ExperimentManager:
                 return True
             return False
 
-    def create_experiment(self, name: str, plant: str = '', description: str = '') -> dict:
+    def create_experiment(self, name: str, plant: str = '', description: str = '', design_type: str = 'standard') -> dict:
         with _REGISTRY_LOCK:
             reg = self._load_registry()
-            exp_id = f"exp_{int(time.time())}"
+            dtype = 'spectral_demo' if str(design_type).strip().lower() == 'spectral_demo' else 'standard'
+            prefix = 'exp_demo_' if dtype == 'spectral_demo' else 'exp_'
+            exp_id = f"{prefix}{int(time.time())}"
             folder_name = exp_id
             exp_dir = os.path.join(self.exp_base_dir, folder_name)
             os.makedirs(os.path.join(exp_dir, 'images'), exist_ok=True)
-            csv_path = os.path.join(exp_dir, 'measurements.csv')
-            self._write_csv_header(csv_path)
+            if dtype == 'spectral_demo':
+                from core.spectral_demo import SPECTRAL_DEMO_CSV_HEADER
+                os.makedirs(os.path.join(exp_dir, 'raw_channels'), exist_ok=True)
+                demo_csv = os.path.join(exp_dir, 'spectral_demo.csv')
+                with open(demo_csv, 'w', newline='', encoding='utf-8') as f:
+                    csv.writer(f).writerow(SPECTRAL_DEMO_CSV_HEADER)
+            else:
+                csv_path = os.path.join(exp_dir, 'measurements.csv')
+                self._write_csv_header(csv_path)
 
             now_str = time.strftime('%Y-%m-%d %H:%M')
             new_exp = {
@@ -197,7 +211,8 @@ class ExperimentManager:
                 'plant': plant.strip() or 'Культура',
                 'created_at': now_str,
                 'description': description.strip(),
-                'folder': folder_name
+                'folder': folder_name,
+                'design_type': dtype,
             }
             reg.setdefault('experiments', []).append(new_exp)
             reg['active_id'] = exp_id
@@ -211,6 +226,9 @@ class ExperimentManager:
         wave2_csv = os.path.join(exp_dir, 'measurements_wave2.csv')
         if os.path.isfile(wave2_csv):
             return wave2_csv
+        demo_csv = os.path.join(exp_dir, 'spectral_demo.csv')
+        if os.path.isfile(demo_csv):
+            return demo_csv
         csv_path = os.path.join(exp_dir, 'measurements.csv')
         if not os.path.exists(csv_path):
             self._write_csv_header(csv_path)
@@ -263,8 +281,15 @@ class ExperimentManager:
         folder = target_exp.get('folder', 'exp_1')
         exp_dir = os.path.join(self.exp_base_dir, folder)
         wave2_csv = os.path.join(exp_dir, 'measurements_wave2.csv')
-        csv_file = wave2_csv if self._count_csv_rows(wave2_csv) > 0 else os.path.join(exp_dir, 'measurements.csv')
+        demo_csv = os.path.join(exp_dir, 'spectral_demo.csv')
+        if self._count_csv_rows(wave2_csv) > 0:
+            csv_file = wave2_csv
+        elif os.path.exists(demo_csv):
+            csv_file = demo_csv
+        else:
+            csv_file = os.path.join(exp_dir, 'measurements.csv')
         img_dir = os.path.join(exp_dir, 'images')
+        raw_dir = os.path.join(exp_dir, 'raw_channels')
 
         with zipfile.ZipFile(out_zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
             if os.path.exists(csv_file):
@@ -274,6 +299,11 @@ class ExperimentManager:
                     full_p = os.path.join(img_dir, f)
                     if os.path.isfile(full_p):
                         zf.write(full_p, arcname=f"images/{f}")
+            if os.path.exists(raw_dir):
+                for f in sorted(os.listdir(raw_dir)):
+                    full_p = os.path.join(raw_dir, f)
+                    if os.path.isfile(full_p):
+                        zf.write(full_p, arcname=f"raw_channels/{f}")
         return out_zip_path
 
 # Global singleton helper

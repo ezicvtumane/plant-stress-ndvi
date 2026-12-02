@@ -91,6 +91,7 @@ _archive_scratch_workspace/
 scratch/
 scripts/scratch/
 data/last_raw_channels.npz
+docs/competition/
 
 !tests/test_*.py
 !scripts/run_dospekhov_anova.py

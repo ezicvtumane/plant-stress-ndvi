@@ -489,6 +489,26 @@
         <div style="border: 1px solid #e2e8f0; border-radius: 10px; background:#ffffff;">
             {{ table_html | safe }}
         </div>
+        {% elif stage == 'spectral_demo' %}
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <h2 style="margin:0; font-size:16px; border:none; padding:0; color:var(--sirius-teal-dark);">🔬 Галерея 4 каналов (Full/VIS + Red 660 + NIR 850 + NDVI)</h2>
+                <div style="display:flex; gap:4px; background:#f1f5f9; padding:3px; border-radius:8px;">
+                    <span style="padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700; background:var(--sirius-teal); color:#fff; box-shadow:0 1px 4px rgba(0,164,153,0.3);">Образцов: {{ rows_count }}</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <a href="/download/spectral_demo_csv" style="display:flex; align-items:center; gap:4px; background:#059669; color:#ffffff; text-decoration:none; padding:5px 11px; border-radius:6px; font-size:11.5px; font-weight:700; box-shadow:0 2px 4px rgba(5,150,105,0.25);">
+                    📥 Скачать CSV каналы
+                </a>
+                <a href="/download/experiment_zip" style="display:flex; align-items:center; gap:4px; background:#0284c7; color:#ffffff; text-decoration:none; padding:5px 11px; border-radius:6px; font-size:11.5px; font-weight:700; box-shadow:0 2px 4px rgba(2,132,199,0.25);">
+                    📦 Скачать все 4 канала (.ZIP)
+                </a>
+            </div>
+        </div>
+        <div style="border: 1px solid #e2e8f0; border-radius: 10px; background:#ffffff; overflow-x:auto;">
+            {{ table_html | safe }}
+        </div>
         {% else %}
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -681,6 +701,13 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" onclick="closeNewExpModal()" style="background:none; border:none; font-size:16px; cursor:pointer; color:#94a3b8;">✕</button>
         </div>
         <form action="/api/experiment/create" method="post">
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Режим (дизайн) эксперимента:</label>
+                <select name="design_type" style="width:100%; padding:7px 10px; border:1.5px solid #00a499; border-radius:6px; font-size:12.5px; font-weight:700; background:#f0fdfa; color:#0f172a; box-sizing:border-box;">
+                    <option value="spectral_demo" selected>🔬 Спектральная лаборатория (NDVI + 660 + 850 + Полный кадр)</option>
+                    <option value="standard">🌿 Стандартная серия (Кассеты / 1 объект)</option>
+                </select>
+            </div>
             <div style="margin-bottom:12px;">
                 <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Название серии:</label>
                 <input type="text" name="name" required placeholder="Например: Серия #2 (Фасоль)" style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box;">
