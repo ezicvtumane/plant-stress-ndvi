@@ -1,0 +1,11 @@
+Original source DNG files used for Bayer RAW photometry (not committed; approx. 23.2 MB total)
+
+SHA-256  IMG20261127154210.dng
+ef57d833a83a277b1195dfc5b45158a52f0800d6fc675987644955201ff5e8fa
+
+SHA-256  IMG20261212183326.dng
+70f32d1d484edd96078689f4cccb939c30c0e00000707b4fc8dce5b30d72e272
+
+Camera: OnePlus Ace 6T
+Capture times: 2026-11-27 15:42:10; 2026-12-12 18:33:26
+Reason originals are not in Git: retain repository size; use these hashes to verify original attached files.
