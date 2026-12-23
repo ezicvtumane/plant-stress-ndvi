@@ -9,6 +9,4 @@
 5. Доспехов Б. А. *Методика полевого опыта (с основами статистической обработки результатов исследований)*. 5-е изд. М.: Агропромиздат, 1985.
 6. Hurlbert S. H. Pseudoreplication and the design of ecological field experiments // *Ecological Monographs*. 1984. Vol. 54, No. 2. P. 187–211. DOI: [10.2307/1942661](https://doi.org/10.2307/1942661).
 7. Munns R., Tester M. Mechanisms of salinity tolerance // *Annual Review of Plant Biology*. 2008. Vol. 59. P. 651–681. DOI: [10.1146/annurev.arplant.59.032607.092911](https://doi.org/10.1146/annurev.arplant.59.032607.092911).
-8. Молотилов Г. А. Методика снятия лаковых реплик для изучения устьичного аппарата растений // *Физиология растений*. 1976. Т. 23, № 4. С. 842–845.
-
-Перед финальной подачей следует проверить библиографические данные по изданиям, которыми пользовалась автор, особенно для источника № 8.
+8. Hilu K. W., Randall J. L. Convenient method for studying grass leaf epidermis // *Taxon*. 1984. Vol. 33, No. 3. P. 413–415. DOI: [10.2307/1220980](https://doi.org/10.2307/1220980). В статье описан способ получения отпечатка эпидермиса с помощью прозрачного лака.
