@@ -17,7 +17,7 @@ import threading
 import logging
 from typing import Optional, Dict, Any
 from concurrent.futures import ThreadPoolExecutor
-from hardware.hal import get_climate_sensor, get_soil_sensor, get_relay_controller
+from hardware.hal import get_climate_sensor, get_soil_sensor, get_relay_controller, get_experimental_pump
 
 logger = logging.getLogger("web_station")
 
@@ -459,6 +459,7 @@ def cleanup_gpio():
     release_shared_camera()
     """Безопасное отключение реле при выходе через абстракцию HAL."""
     get_relay_controller().cleanup()
+    get_experimental_pump().cleanup()
 
 def get_next_id() -> int:
     """O(1) ID via sidecar counter file instead of O(N) full CSV scan."""
@@ -4607,6 +4608,41 @@ async def handle_wave2_image_view(filename: str):
             return FileResponse(p)
         
     return HTMLResponse(f"Изображение '{html.escape(safe_name)}' не найдено на станции", status_code=404)
+
+
+
+
+@app.post('/api/pump/start')
+def handle_experimental_pump_start():
+    """Кратковременный ручной запуск помпы для демонстрации удалённого полива."""
+    try:
+        duration = get_experimental_pump().start(seconds=5)
+        return JSONResponse({
+            'status': 'ok',
+            'running': True,
+            'duration_seconds': duration,
+            'message': f'Помпа включена на {duration} секунд.',
+        })
+    except RuntimeError as e:
+        return JSONResponse({'status': 'error', 'message': str(e)}, status_code=503)
+    except Exception as e:
+        logger.exception("Experimental pump start failed")
+        try:
+            get_experimental_pump().stop()
+        except Exception:
+            logger.exception("Could not force experimental pump off")
+        return JSONResponse({'status': 'error', 'message': f'Не удалось включить помпу: {e}'}, status_code=500)
+
+
+@app.post('/api/pump/stop')
+def handle_experimental_pump_stop():
+    """Немедленное отключение демонстрационной помпы."""
+    try:
+        get_experimental_pump().stop()
+        return JSONResponse({'status': 'ok', 'running': False, 'message': 'Помпа выключена.'})
+    except Exception as e:
+        logger.exception("Experimental pump stop failed")
+        return JSONResponse({'status': 'error', 'message': f'Не удалось отключить помпу: {e}'}, status_code=500)
 
 
 if __name__ == '__main__':
