@@ -191,7 +191,7 @@ class ExperimentalPumpRelay:
             self._req = gpiod.request_lines(
                 settings.PUMP_GPIO_CHIP,
                 consumer="plant-stress-experimental-pump",
-                config={(self._line,): line_settings},
+                config={self._line: line_settings},
             )
             self._req.set_value(self._line, Value.INACTIVE)
             logger.info("Experimental pump relay initialized on %s line %s", settings.PUMP_GPIO_CHIP, self._line)
