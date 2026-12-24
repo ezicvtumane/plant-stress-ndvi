@@ -1,7 +1,0 @@
-variant,sample,A665_used,A649_used,A750,chlorophyll_a_mg_L_extract,chlorophyll_b_mg_L_extract,total_chlorophyll_mg_L_extract,interpretation
-raw_A_assuming_zero_correctly_set,healthy,0.484,0.236,0.002,5.271,2.410,7.682,"Primary conditional calculation; assumes readings were taken after zeroing with 96% ethanol"
-raw_A_assuming_zero_correctly_set,chlorosis,0.078,0.048,0.019,0.792,0.646,1.438,"Primary conditional calculation; assumes readings were taken after zeroing with 96% ethanol"
-A750_subtracted_sensitivity_check,healthy,0.482,0.234,0.002,5.256,2.374,7.630,"Exploratory background sensitivity check only"
-A750_subtracted_sensitivity_check,chlorosis,0.059,0.029,0.019,0.641,0.300,0.941,"Exploratory background sensitivity check; not independent validation"
-ethanol_column_subtracted_diagnostic_only,healthy,0.444,0.196,0.002,4.954,1.682,6.636,"Diagnostic only; assumes ethanol column is residual offset"
-ethanol_column_subtracted_diagnostic_only,chlorosis,0.038,0.008,0.019,0.475,-0.082,0.392,"Invalid diagnostic scenario: negative chlorophyll b shows blank semantics unresolved"

@@ -1,5 +1,0 @@
-wavelength_nm,ethanol_or_zero_A,healthy_extract_A,chlorosis_extract_A,relative_change_percent,notes
-665,0.040,0.484,0.078,83.9,"Recorded optical density; chlorophyll absorption region"
-649,0.040,0.236,0.048,79.7,"Recorded optical density; chlorophyll absorption region"
-470,0.049,0.483,0.095,80.3,"Additional pigment-region point; no carotenoid concentration calculated"
-750,0.049,0.002,0.019,,"Background/scattering control; screen confirms chlorosis A=0.019 and T=95.8%"
