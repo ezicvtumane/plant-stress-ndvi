@@ -989,8 +989,8 @@ function setPumpUi(running, message, isError = false) {
 async function startExperimentalPump() {
     if (pumpUiTimeout) clearTimeout(pumpUiTimeout);
     const startBtn = document.getElementById('pumpStartBtn');
-    if (startBtn) startBtn.disabled = true;
     setPumpUi(false, 'Подключение к станции…');
+    if (startBtn) startBtn.disabled = true;
     try {
         const response = await fetch('/api/pump/start', { method: 'POST' });
         const data = await response.json();
