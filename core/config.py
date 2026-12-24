@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     RELAY_PIN_RED: int = 4  # PL4
     RELAY_ACTIVE_LOW: bool = True
 
-    # Experimental 5V pump relay. Keep disabled until the physical GPIO mapping is verified.
+    # Experimental 5V pump relay: physical Orange Pi 4 Pro header Pin 11 / GPIO3_A5.
+    # PUMP_GPIO_LINE is the libgpiod offset, NOT the physical header pin number;
+    # keep empty/-1 until GPIO3_A5 is identified with gpioinfo on the target board.
     PUMP_GPIO_CHIP: str = ""
     PUMP_GPIO_LINE: int = -1
     PUMP_RELAY_ACTIVE_LOW: bool = True
