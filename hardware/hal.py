@@ -2,6 +2,7 @@ import os
 import platform
 import time
 import asyncio
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from abc import ABC, abstractmethod
 from typing import Optional, Tuple
@@ -162,3 +163,87 @@ def get_relay_controller() -> RelayController:
     if not _relay_instance:
         _relay_instance = RealGPIODRelay() if IS_EDGE_DEVICE else MockRelay()
     return _relay_instance
+
+
+# --- Experimental irrigation pump relay ---
+class ExperimentalPumpRelay:
+    """Optional relay output for a short, manually triggered pump demonstration."""
+    MAX_RUN_SECONDS = 5
+
+    def __init__(self):
+        self._req = None
+        self._line = settings.PUMP_GPIO_LINE
+        self._timer = None
+        self._lock = threading.RLock()
+
+        # Do not guess the GPIO chip/line from the physical header number.
+        if not IS_EDGE_DEVICE or not settings.PUMP_GPIO_CHIP or self._line < 0:
+            return
+
+        try:
+            import gpiod
+            from gpiod.line import Direction, Value
+            line_settings = gpiod.LineSettings(
+                direction=Direction.OUTPUT,
+                output_value=Value.INACTIVE,
+                active_low=settings.PUMP_RELAY_ACTIVE_LOW,
+            )
+            self._req = gpiod.request_lines(
+                settings.PUMP_GPIO_CHIP,
+                consumer="plant-stress-experimental-pump",
+                config={(self._line,): line_settings},
+            )
+            self._req.set_value(self._line, Value.INACTIVE)
+            logger.info("Experimental pump relay initialized on %s line %s", settings.PUMP_GPIO_CHIP, self._line)
+        except Exception:
+            logger.exception("Experimental pump relay initialization failed")
+            self._req = None
+
+    @property
+    def available(self):
+        return self._req is not None
+
+    def start(self, seconds=MAX_RUN_SECONDS):
+        if not self.available:
+            raise RuntimeError(
+                "Выход помпы пока не настроен. Задайте PUMP_GPIO_CHIP и PUMP_GPIO_LINE "
+                "после проверки распиновки Orange Pi."
+            )
+        from gpiod.line import Value
+        duration = max(1, min(int(seconds), self.MAX_RUN_SECONDS))
+        with self._lock:
+            self._cancel_timer()
+            self._req.set_value(self._line, Value.ACTIVE)
+            self._timer = threading.Timer(duration, self.stop)
+            self._timer.daemon = True
+            self._timer.start()
+        return duration
+
+    def _cancel_timer(self):
+        timer = self._timer
+        self._timer = None
+        if timer is not None:
+            timer.cancel()
+
+    def stop(self):
+        with self._lock:
+            self._cancel_timer()
+            if self._req is not None:
+                from gpiod.line import Value
+                self._req.set_value(self._line, Value.INACTIVE)
+
+    def cleanup(self):
+        with self._lock:
+            self.stop()
+            if self._req is not None:
+                self._req.release()
+                self._req = None
+
+
+_pump_instance = None
+
+def get_experimental_pump() -> ExperimentalPumpRelay:
+    global _pump_instance
+    if _pump_instance is None:
+        _pump_instance = ExperimentalPumpRelay()
+    return _pump_instance
