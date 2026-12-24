@@ -363,3 +363,8 @@ plant-stress-ndvi/
 - [Отчёт о парной проверке](docs/spectral-validation/PAIRED_LEAF_EXTRACT_VALIDATION_2026-12-12.md)
 - [CSV сопоставления](data/spectral_validation/paired_leaf_extract_validation_2026-12-12.csv)
 - [Полный архив 4-канальной съёмки и исходных raw NPZ](docs/spectral-validation/Хлороз_огурца_и_этанол_(4_канала)_export%20(1).zip)
+
+
+## Экспериментальная помпа
+
+В веб-панель добавлен отдельный ручной режим **«Экспериментальный полив»**: запуск помпы на 5 секунд с автоматическим отключением и кнопкой досрочной остановки. Режим не управляется датчиками, не записывает фиктивные измерения и не меняет протоколы завершённых опытов. Схема подключения выбрана на физический Pin 11 / GPIO3_A5 Orange Pi 4 Pro; фактические `gpiochip` и line offset задаются после проверки на устройстве. Подробности и чек-лист запуска: [docs/EXPERIMENTAL_PUMP_HANDOFF.md](docs/EXPERIMENTAL_PUMP_HANDOFF.md).
