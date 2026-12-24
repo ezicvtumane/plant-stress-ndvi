@@ -270,6 +270,32 @@
             transform: translateY(1px);
         }
 
+
+        /* КОМПАКТНЫЙ БЛОК ДЕМОНСТРАЦИОННОГО ПОЛИВА */
+        .pump-panel {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 14px; flex-wrap: wrap; background: #ffffff;
+            border: 1px solid #cbd5e1; border-left: 4px solid #0d9488;
+            border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .pump-panel-title { color: #0f766e; font-size: 13px; font-weight: 800; }
+        .pump-panel-note { color: #64748b; font-size: 11px; margin-top: 3px; }
+        .pump-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pump-btn {
+            border: 1px solid #0d9488; border-radius: 7px; padding: 7px 12px;
+            background: #0d9488; color: #ffffff; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: background .15s ease, transform .15s ease;
+        }
+        .pump-btn:hover { background: #0f766e; }
+        .pump-btn:active { transform: translateY(1px); }
+        .pump-btn:disabled { opacity: .55; cursor: wait; }
+        .pump-btn-stop { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+        .pump-btn-stop:hover { background: #f1f5f9; }
+        .pump-status { min-width: 145px; color: #64748b; font-size: 11px; }
+        .pump-status.is-running { color: #0f766e; font-weight: 700; }
+        .pump-status.is-error { color: #b91c1c; }
+
         /* МАТРИЦА КАНАЛОВ */
         .channels {
             display: grid;
@@ -419,6 +445,19 @@
             <span class="clim-val val-slate">{{ cur_v if cur_v is not none else '--' }} В</span>
         </div>
     </div>
+
+
+    <section class="pump-panel" aria-label="Экспериментальный полив">
+        <div>
+            <div class="pump-panel-title">💧 Экспериментальный полив</div>
+            <div class="pump-panel-note">Демонстрация удалённого управления помпой · автоматическое отключение через 5 секунд</div>
+        </div>
+        <div class="pump-actions">
+            <button id="pumpStartBtn" class="pump-btn" type="button" onclick="startExperimentalPump()">Запустить помпу</button>
+            <button id="pumpStopBtn" class="pump-btn pump-btn-stop" type="button" onclick="stopExperimentalPump()" disabled>Стоп</button>
+            <span id="pumpStatus" class="pump-status" role="status" aria-live="polite">Ожидание команды</span>
+        </div>
+    </section>
 
     {{ status_banner | safe }}
 
@@ -927,6 +966,54 @@ async function openAnovaModal() {
 function closeAnovaModal() {
     let m = document.getElementById('anovaModal');
     if (m) m.style.display = 'none';
+}
+</script>
+
+
+<script>
+let pumpUiTimeout = null;
+
+function setPumpUi(running, message, isError = false) {
+    const startBtn = document.getElementById('pumpStartBtn');
+    const stopBtn = document.getElementById('pumpStopBtn');
+    const status = document.getElementById('pumpStatus');
+    if (!startBtn || !stopBtn || !status) return;
+    startBtn.disabled = running;
+    stopBtn.disabled = !running;
+    startBtn.textContent = running ? 'Помпа включена' : 'Запустить помпу';
+    status.textContent = message;
+    status.classList.toggle('is-running', running);
+    status.classList.toggle('is-error', isError);
+}
+
+async function startExperimentalPump() {
+    if (pumpUiTimeout) clearTimeout(pumpUiTimeout);
+    const startBtn = document.getElementById('pumpStartBtn');
+    if (startBtn) startBtn.disabled = true;
+    setPumpUi(false, 'Подключение к станции…');
+    try {
+        const response = await fetch('/api/pump/start', { method: 'POST' });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'ok') throw new Error(data.message || 'Ошибка запуска помпы');
+        setPumpUi(true, 'Помпа работает · автостоп через 5 с');
+        pumpUiTimeout = setTimeout(() => setPumpUi(false, 'Автоматическое отключение'), 5200);
+    } catch (error) {
+        setPumpUi(false, error.message, true);
+    }
+}
+
+async function stopExperimentalPump() {
+    if (pumpUiTimeout) clearTimeout(pumpUiTimeout);
+    const stopBtn = document.getElementById('pumpStopBtn');
+    if (stopBtn) stopBtn.disabled = true;
+    try {
+        const response = await fetch('/api/pump/stop', { method: 'POST' });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'ok') throw new Error(data.message || 'Ошибка остановки помпы');
+        setPumpUi(false, 'Помпа выключена');
+    } catch (error) {
+        setPumpUi(false, error.message, true);
+    }
 }
 </script>
 
