@@ -150,7 +150,7 @@ python web_station.py
 - [docs/wave2/WAVE2_FINAL_SUMMARY.md](wave2/WAVE2_FINAL_SUMMARY.md) — итоговое обсуждение Волны 2.
 - [docs/wave2/ANOVA_LATEST_REPORT.md](wave2/ANOVA_LATEST_REPORT.md) — статистический отчёт.
 - [docs/STATISTICAL_ANALYSIS_SERIES1.md](STATISTICAL_ANALYSIS_SERIES1.md) — статистика пилотной серии.
-- [docs/spectral-validation/](spectral-validation/README.md) — парная проверка листьев/экстрактов и фотометрические материалы.
+- [docs/spectral-validation/](spectral-validation/) — парная проверка листьев/экстрактов и фотометрические материалы.
 - [CALIBRATION.md](../CALIBRATION.md) — материалы эмпирической калибровки.
 
 ## 6. Инженерные скрипты и тесты
