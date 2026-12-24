@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     RELAY_PIN_NIR: int = 7  # PL7
     RELAY_PIN_RED: int = 4  # PL4
     RELAY_ACTIVE_LOW: bool = True
+
+    # Experimental 5V pump relay. Keep disabled until the physical GPIO mapping is verified.
+    PUMP_GPIO_CHIP: str = ""
+    PUMP_GPIO_LINE: int = -1
+    PUMP_RELAY_ACTIVE_LOW: bool = True
     
     # Paths
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
