@@ -4612,6 +4612,12 @@ async def handle_wave2_image_view(filename: str):
 
 
 
+@app.get('/api/pump/status')
+def handle_experimental_pump_status():
+    """Текущий статус выхода демонстрационной помпы."""
+    return JSONResponse({'status': 'ok', **get_experimental_pump().status()})
+
+
 @app.post('/api/pump/start')
 def handle_experimental_pump_start():
     """Кратковременный ручной запуск помпы для демонстрации удалённого полива."""
@@ -4620,11 +4626,13 @@ def handle_experimental_pump_start():
         return JSONResponse({
             'status': 'ok',
             'running': True,
+            'available': True,
             'duration_seconds': duration,
-            'message': f'Помпа включена на {duration} секунд.',
+            'remaining_seconds': duration,
+            'message': f'Полив активен · автостоп через {duration} с',
         })
     except RuntimeError as e:
-        return JSONResponse({'status': 'error', 'message': str(e)}, status_code=503)
+        return JSONResponse({'status': 'error', 'available': False, 'message': str(e)}, status_code=503)
     except Exception as e:
         logger.exception("Experimental pump start failed")
         try:
@@ -4638,8 +4646,16 @@ def handle_experimental_pump_start():
 def handle_experimental_pump_stop():
     """Немедленное отключение демонстрационной помпы."""
     try:
-        get_experimental_pump().stop()
-        return JSONResponse({'status': 'ok', 'running': False, 'message': 'Помпа выключена.'})
+        pump = get_experimental_pump()
+        pump.stop()
+        st = pump.status()
+        return JSONResponse({
+            'status': 'ok',
+            'running': False,
+            'available': st['available'],
+            'remaining_seconds': 0,
+            'message': 'Полив остановлен',
+        })
     except Exception as e:
         logger.exception("Experimental pump stop failed")
         return JSONResponse({'status': 'error', 'message': f'Не удалось отключить помпу: {e}'}, status_code=500)

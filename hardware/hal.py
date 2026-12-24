@@ -174,6 +174,8 @@ class ExperimentalPumpRelay:
         self._req = None
         self._line = settings.PUMP_GPIO_LINE
         self._timer = None
+        self._ends_at = 0.0
+        self._duration = 0
         self._lock = threading.RLock()
 
         # Do not guess the GPIO chip/line from the physical header number.
@@ -203,6 +205,26 @@ class ExperimentalPumpRelay:
     def available(self):
         return self._req is not None
 
+    @property
+    def configured(self):
+        return bool(settings.PUMP_GPIO_CHIP) and self._line >= 0
+
+    def status(self):
+        with self._lock:
+            remaining = max(0.0, self._ends_at - time.monotonic()) if self._ends_at > 0 else 0.0
+            running = self._req is not None and remaining > 0
+            if not running:
+                self._ends_at = 0.0
+                self._duration = 0
+            return {
+                "available": self.available,
+                "configured": self.configured,
+                "running": running,
+                "remaining_seconds": round(remaining, 1) if running else 0.0,
+                "duration_seconds": self._duration if running else 0,
+                "max_seconds": self.MAX_RUN_SECONDS,
+            }
+
     def start(self, seconds=MAX_RUN_SECONDS):
         if not self.available:
             raise RuntimeError(
@@ -214,6 +236,8 @@ class ExperimentalPumpRelay:
         with self._lock:
             self._cancel_timer()
             self._req.set_value(self._line, Value.ACTIVE)
+            self._duration = duration
+            self._ends_at = time.monotonic() + duration
             self._timer = threading.Timer(duration, self.stop)
             self._timer.daemon = True
             self._timer.start()
@@ -228,6 +252,8 @@ class ExperimentalPumpRelay:
     def stop(self):
         with self._lock:
             self._cancel_timer()
+            self._ends_at = 0.0
+            self._duration = 0
             if self._req is not None:
                 from gpiod.line import Value
                 self._req.set_value(self._line, Value.INACTIVE)

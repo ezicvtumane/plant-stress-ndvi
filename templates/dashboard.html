@@ -271,30 +271,191 @@
         }
 
 
-        /* КОМПАКТНЫЙ БЛОК ДЕМОНСТРАЦИОННОГО ПОЛИВА */
+        /* ПАНЕЛЬ РУЧНОГО ПОЛИВА (В СТИЛЕ СИРИУС) */
         .pump-panel {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 14px; flex-wrap: wrap; background: #ffffff;
-            border: 1px solid #cbd5e1; border-left: 4px solid #0d9488;
-            border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .pump-panel-title { color: #0f766e; font-size: 13px; font-weight: 800; }
-        .pump-panel-note { color: #64748b; font-size: 11px; margin-top: 3px; }
-        .pump-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pump-panel.is-running {
+            border-color: #2dd4bf;
+            box-shadow: 0 6px 22px rgba(0, 164, 153, 0.18), 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+        .pump-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 240px;
+        }
+        .pump-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00a499 0%, #0284c7 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(0, 164, 153, 0.25);
+        }
+        .pump-panel.is-running .pump-icon {
+            animation: pumpPulse 1.1s ease-in-out infinite;
+        }
+        .pump-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pump-panel-title {
+            color: var(--sirius-teal-dark);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .pump-chip {
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid #99f6e4;
+            letter-spacing: 0.2px;
+        }
+        .pump-panel-note {
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            margin-top: 2px;
+        }
+        .pump-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pump-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+            min-width: 140px;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .pump-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+            flex-shrink: 0;
+        }
+        .pump-status.is-ready {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .pump-status.is-ready .pump-dot { background: #10b981; }
+        .pump-status.is-running {
+            background: #ccfbf1;
+            border-color: #5eead4;
+            color: #0f766e;
+            font-weight: 700;
+        }
+        .pump-status.is-running .pump-dot {
+            background: #00a499;
+            box-shadow: 0 0 8px #00a499;
+            animation: pumpPulse 0.9s ease-in-out infinite;
+        }
+        .pump-status.is-error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+        .pump-status.is-error .pump-dot { background: #ef4444; }
         .pump-btn {
-            border: 1px solid #0d9488; border-radius: 7px; padding: 7px 12px;
-            background: #0d9488; color: #ffffff; font-size: 12px; font-weight: 700;
-            cursor: pointer; transition: background .15s ease, transform .15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #00a499 0%, #0d9488 55%, #059669 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 164, 153, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
         }
-        .pump-btn:hover { background: #0f766e; }
-        .pump-btn:active { transform: translateY(1px); }
-        .pump-btn:disabled { opacity: .55; cursor: wait; }
-        .pump-btn-stop { background: #ffffff; color: #475569; border-color: #cbd5e1; }
-        .pump-btn-stop:hover { background: #f1f5f9; }
-        .pump-status { min-width: 145px; color: #64748b; font-size: 11px; }
-        .pump-status.is-running { color: #0f766e; font-weight: 700; }
-        .pump-status.is-error { color: #b91c1c; }
+        .pump-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 164, 153, 0.4);
+            filter: brightness(1.04);
+        }
+        .pump-btn:active:not(:disabled) { transform: translateY(1px); }
+        .pump-btn:disabled {
+            opacity: 0.52;
+            cursor: not-allowed;
+            box-shadow: none;
+            filter: saturate(0.6);
+        }
+        .pump-btn-stop {
+            background: #ffffff;
+            color: #475569;
+            border: 1.5px solid #cbd5e1;
+            box-shadow: none;
+            padding: 8.5px 15px;
+        }
+        .pump-btn-stop:hover:not(:disabled) {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.14);
+        }
+        .pump-panel.is-running .pump-btn-stop:not(:disabled) {
+            border-color: #f87171;
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+        .pump-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 100%;
+            background: rgba(0, 164, 153, 0.08);
+        }
+        .pump-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00a499 0%, #0284c7 100%);
+            transition: width 0.18s linear;
+        }
+        @keyframes pumpPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.06); opacity: 0.85; }
+        }
 
         /* МАТРИЦА КАНАЛОВ */
         .channels {
@@ -447,15 +608,27 @@
     </div>
 
 
-    <section class="pump-panel" aria-label="Экспериментальный полив">
-        <div>
-            <div class="pump-panel-title">💧 Экспериментальный полив</div>
-            <div class="pump-panel-note">Демонстрация удалённого управления помпой · автоматическое отключение через 5 секунд</div>
+    <section id="pumpPanel" class="pump-panel" aria-label="Экспериментальный полив">
+        <div class="pump-info">
+            <div class="pump-icon" aria-hidden="true">💧</div>
+            <div>
+                <div class="pump-title-row">
+                    <span class="pump-panel-title">Экспериментальный полив</span>
+                    <span class="pump-chip">Pin 11 · автостоп 5 с</span>
+                </div>
+                <div class="pump-panel-note">Ручной запуск помпы для демонстрации · отключение по таймеру или кнопкой «Стоп»</div>
+            </div>
         </div>
         <div class="pump-actions">
-            <button id="pumpStartBtn" class="pump-btn" type="button" onclick="startExperimentalPump()">Запустить помпу</button>
-            <button id="pumpStopBtn" class="pump-btn pump-btn-stop" type="button" onclick="stopExperimentalPump()" disabled>Стоп</button>
-            <span id="pumpStatus" class="pump-status" role="status" aria-live="polite">Ожидание команды</span>
+            <span id="pumpStatus" class="pump-status" role="status" aria-live="polite" title="Проверка состояния выхода помпы">
+                <span class="pump-dot" aria-hidden="true"></span>
+                <span id="pumpStatusText">Проверка…</span>
+            </span>
+            <button id="pumpStartBtn" class="pump-btn" type="button" onclick="startExperimentalPump()" disabled>💧 Полить (5 с)</button>
+            <button id="pumpStopBtn" class="pump-btn pump-btn-stop" type="button" onclick="stopExperimentalPump()" disabled>■ Стоп</button>
+        </div>
+        <div class="pump-progress" aria-hidden="true">
+            <div id="pumpProgressBar" class="pump-progress-bar"></div>
         </div>
     </section>
 
@@ -971,50 +1144,148 @@ function closeAnovaModal() {
 
 
 <script>
-let pumpUiTimeout = null;
+let pumpTickTimer = null;
+let pumpAvailable = false;
+let pumpPending = false;
 
-function setPumpUi(running, message, isError = false) {
+function clearPumpTimers() {
+    if (pumpTickTimer) {
+        clearInterval(pumpTickTimer);
+        pumpTickTimer = null;
+    }
+}
+
+function setPumpUi({ state, message, available = pumpAvailable, progressPct = 0, hint = '' }) {
+    const panel = document.getElementById('pumpPanel');
     const startBtn = document.getElementById('pumpStartBtn');
     const stopBtn = document.getElementById('pumpStopBtn');
     const status = document.getElementById('pumpStatus');
-    if (!startBtn || !stopBtn || !status) return;
-    startBtn.disabled = running;
-    stopBtn.disabled = !running;
-    startBtn.textContent = running ? 'Помпа включена' : 'Запустить помпу';
-    status.textContent = message;
-    status.classList.toggle('is-running', running);
+    const statusText = document.getElementById('pumpStatusText');
+    const bar = document.getElementById('pumpProgressBar');
+    if (!panel || !startBtn || !stopBtn || !status || !statusText || !bar) return;
+
+    pumpAvailable = available;
+    const isRunning = state === 'running';
+    const isError = state === 'error';
+    const isReady = state === 'ready';
+
+    panel.classList.toggle('is-running', isRunning);
+    status.classList.toggle('is-ready', isReady);
+    status.classList.toggle('is-running', isRunning);
     status.classList.toggle('is-error', isError);
+    statusText.textContent = message;
+    if (hint) status.title = hint;
+
+    startBtn.disabled = pumpPending || isRunning || !available;
+    stopBtn.disabled = pumpPending || !isRunning;
+    startBtn.textContent = isRunning ? '💧 Полив идёт…' : '💧 Полить (5 с)';
+    bar.style.width = `${Math.max(0, Math.min(100, progressPct))}%`;
+}
+
+function startPumpCountdown(totalSeconds, remainingSeconds = totalSeconds) {
+    clearPumpTimers();
+    const totalMs = Math.max(1000, Number(totalSeconds || 5) * 1000);
+    const endsAt = Date.now() + Math.max(0, Number(remainingSeconds || totalSeconds) * 1000);
+
+    const tick = () => {
+        const leftMs = Math.max(0, endsAt - Date.now());
+        if (leftMs <= 0) {
+            clearPumpTimers();
+            setPumpUi({ state: 'ready', available: pumpAvailable, message: 'Автостоп выполнен', progressPct: 0 });
+            refreshPumpStatus();
+            return;
+        }
+        const leftSec = Math.ceil(leftMs / 1000);
+        const pct = (leftMs / totalMs) * 100;
+        setPumpUi({
+            state: 'running',
+            available: true,
+            message: `Полив · осталось ${leftSec} с`,
+            progressPct: pct,
+        });
+    };
+    tick();
+    pumpTickTimer = setInterval(tick, 150);
+}
+
+async function refreshPumpStatus() {
+    try {
+        const response = await fetch('/api/pump/status', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'ok') {
+            throw new Error(data.message || 'Нет ответа от станции');
+        }
+        if (data.running) {
+            startPumpCountdown(data.duration_seconds || data.max_seconds || 5, data.remaining_seconds || 0);
+        } else if (data.available) {
+            clearPumpTimers();
+            setPumpUi({
+                state: 'ready',
+                available: true,
+                message: 'Готов к поливу',
+                progressPct: 0,
+                hint: 'Выход помпы инициализирован (макс. 5 с)',
+            });
+        } else {
+            clearPumpTimers();
+            setPumpUi({
+                state: 'idle',
+                available: false,
+                message: 'GPIO не настроен',
+                progressPct: 0,
+                hint: 'Задайте PUMP_GPIO_CHIP и PUMP_GPIO_LINE на Orange Pi после проверки gpioinfo',
+            });
+        }
+    } catch (error) {
+        clearPumpTimers();
+        setPumpUi({ state: 'error', available: false, message: 'Нет связи со станцией', progressPct: 0, hint: error.message });
+    }
 }
 
 async function startExperimentalPump() {
-    if (pumpUiTimeout) clearTimeout(pumpUiTimeout);
-    const startBtn = document.getElementById('pumpStartBtn');
-    setPumpUi(false, 'Подключение к станции…');
-    if (startBtn) startBtn.disabled = true;
+    if (pumpPending) return;
+    clearPumpTimers();
+    pumpPending = true;
+    setPumpUi({ state: 'idle', available: pumpAvailable, message: 'Запуск помпы…', progressPct: 0 });
     try {
         const response = await fetch('/api/pump/start', { method: 'POST' });
         const data = await response.json();
-        if (!response.ok || data.status !== 'ok') throw new Error(data.message || 'Ошибка запуска помпы');
-        setPumpUi(true, 'Помпа работает · автостоп через 5 с');
-        pumpUiTimeout = setTimeout(() => setPumpUi(false, 'Автоматическое отключение'), 5200);
+        if (!response.ok || data.status !== 'ok') {
+            const avail = data.available !== undefined ? Boolean(data.available) : pumpAvailable;
+            throw Object.assign(new Error(data.message || 'Ошибка запуска помпы'), { available: avail });
+        }
+        pumpPending = false;
+        startPumpCountdown(data.duration_seconds || 5, data.remaining_seconds || data.duration_seconds || 5);
     } catch (error) {
-        setPumpUi(false, error.message, true);
+        pumpPending = false;
+        setPumpUi({
+            state: 'error',
+            available: error.available !== undefined ? error.available : pumpAvailable,
+            message: error.message,
+            progressPct: 0,
+        });
     }
 }
 
 async function stopExperimentalPump() {
-    if (pumpUiTimeout) clearTimeout(pumpUiTimeout);
-    const stopBtn = document.getElementById('pumpStopBtn');
-    if (stopBtn) stopBtn.disabled = true;
+    if (pumpPending) return;
+    clearPumpTimers();
+    pumpPending = true;
+    setPumpUi({ state: 'running', available: pumpAvailable, message: 'Остановка…', progressPct: 0 });
     try {
         const response = await fetch('/api/pump/stop', { method: 'POST' });
         const data = await response.json();
         if (!response.ok || data.status !== 'ok') throw new Error(data.message || 'Ошибка остановки помпы');
-        setPumpUi(false, 'Помпа выключена');
+        pumpPending = false;
+        const avail = data.available !== undefined ? Boolean(data.available) : pumpAvailable;
+        setPumpUi({ state: avail ? 'ready' : 'idle', available: avail, message: 'Полив остановлен', progressPct: 0 });
     } catch (error) {
-        setPumpUi(false, error.message, true);
+        pumpPending = false;
+        setPumpUi({ state: 'error', available: pumpAvailable, message: error.message, progressPct: 0 });
     }
 }
+
+document.addEventListener('DOMContentLoaded', refreshPumpStatus);
 </script>
 
     <script src="/static/js/dashboard.js"></script>
