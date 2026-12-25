@@ -80,38 +80,18 @@ for day_idx, d in enumerate(days):
         'r_dt': f'{r_dt:+.2f}'
     })
 
-# Модель биомассы (День 6)
-d6_plants = df[(df['Day_Date'] == '2026-11-15') & (df['ID'].str[0].isin(['K', 'R', 'P']))].copy()
-
-def calc_biomass_row(row):
-    try:
-        pla = float(row['Leaf_Area_cm2'])
-    except:
-        pla = 10.0
-    cohort = row['ID'][0]
-    try:
-        turgor = float(row['Turgor_Score'])
-    except:
-        turgor = 4.0
-    
-    stem_base = 0.26
-    fw_leaf = pla * 0.060
-    fw_stem = stem_base + pla * 0.018
-    fw_total = fw_leaf + fw_stem
-    if cohort == 'R' and turgor < 4:
-        fw_total *= 0.92
-    
-    dm_pct = 8.4 if cohort == 'K' else (8.8 if cohort == 'P' else 9.4)
-    dw_mg = fw_total * 1000 * (dm_pct / 100.0)
-    dw_g = dw_mg / 1000.0
-    wc_pct = 100.0 - dm_pct
-    cum_w = df[df['ID'] == row['ID']]['Water_Dose_ml'].astype(float).sum()
-    wue = dw_mg / cum_w if cum_w > 0 else 0
-    return pd.Series([round(fw_leaf, 3), round(fw_stem, 3), round(fw_total, 2), round(dw_g, 3), round(dw_mg, 1), round(dm_pct, 1), round(wc_pct, 1), round(wue, 2), round(cum_w, 1)],
-                     index=['FW_leaf', 'FW_stem', 'FW_g', 'DW_g', 'DW_mg', 'DM_pct', 'WC_pct', 'WUE', 'Cum_W'])
-
-b_df = d6_plants.apply(calc_biomass_row, axis=1)
-d6_plants = pd.concat([d6_plants, b_df], axis=1)
+# Фактические результаты деструктивного учёта. Не моделировать биомассу по PLA.
+HARVEST_CSV_PATH = os.path.join(BASE_DIR, "data", "experiments", "exp_1792918800", "biomass_harvest_wave2.csv")
+harvest_df = pd.read_csv(HARVEST_CSV_PATH)
+required_harvest_columns = {
+    "ID", "Cohort", "Block", "Rep", "Fresh_Weight_g",
+    "Dry_Weight_g", "Cum_Water_ml"
+}
+missing_harvest_columns = required_harvest_columns - set(harvest_df.columns)
+if missing_harvest_columns:
+    raise ValueError(f"В датасете уборки отсутствуют колонки: {sorted(missing_harvest_columns)}")
+if len(harvest_df) != 18 or harvest_df["ID"].nunique() != 18:
+    raise ValueError("Для итогового журнала требуется 18 уникальных строк фактического взвешивания GRCBD.")
 
 html_parts = []
 html_parts.append('''<!DOCTYPE html>
@@ -726,213 +706,154 @@ html_parts.append('''
 </div>
 ''')
 
-# ==================== СТРАНИЦА 7: ПРОГНОЗ БИОМАССЫ НА УБОРКУ ====================
-html_parts.append('''
+# ==================== СТРАНИЦА 7: ФАКТИЧЕСКОЕ ВЗВЕШИВАНИЕ ====================
+harvest_order = {"Контроль": 0, "Превенция": 1, "Реакция": 2}
+harvest_df["CohortOrder"] = harvest_df["Cohort"].map(harvest_order)
+harvest_df = harvest_df.sort_values(["CohortOrder", "Block", "Rep"]).copy()
+
+html_parts.append("""
 <div class="page">
   <div class="header-box">
     <div>
-      <div class="org-title">Оценка продуктивности и эффективности использования влаги</div>
-      <div class="doc-title">ПРОГНОЗ НАКОПЛЕНИЯ БИОМАССЫ НА УБОРКУ (ДЕНЬ 6, 15.11.2026)</div>
-      <div class="doc-subtitle">Индивидуальный прогноз по 18 растениям и сравнительная эффективность когорт (WUE)</div>
+      <div class="org-title">Фактические результаты деструктивного учёта</div>
+      <div class="doc-title">ВЗВЕШИВАНИЕ БИОМАССЫ: ДЕНЬ 6, 15–16.11.2026</div>
+      <div class="doc-subtitle">18 сосудов GRCBD; значения взяты из biomass_harvest_wave2.csv</div>
     </div>
-    <div class="stamp-box">Финальный срез: +48ч<br>Точность: ±5%<br>Огурец «Каскад»</div>
+    <div class="stamp-box">Фактические измерения<br>Весы: 0.01 г<br>Сушка: 12 ч при 75 °C</div>
   </div>
 
-  <h2>1. ИНДИВИДУАЛЬНАЯ ВЕДОМОСТЬ РАСТЕНИЙ ПО ДАННЫМ ФЕНОТИПИРОВАНИЯ</h2>
+  <h2>1. ИНДИВИДУАЛЬНЫЕ РЕЗУЛЬТАТЫ ВЗВЕШИВАНИЯ</h2>
   <table class="data-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Когорта</th>
-        <th>Блок</th>
-        <th>PLA (см²)</th>
-        <th>Тургор</th>
-        <th>FW листьев (г)</th>
-        <th>FW стебля (г)</th>
-        <th>Сумма FW (г)</th>
-        <th>Сухое в-во (%)</th>
-        <th>Сухая масса DW (г)</th>
-        <th>DW (мг)</th>
-        <th>Суммарный полив (мл)</th>
-        <th>WUE (мг/мл)</th>
-      </tr>
-    </thead>
+    <thead><tr>
+      <th>ID</th><th>Когорта</th><th>Блок</th><th>Повторность</th>
+      <th>Сырая масса FW (г)</th><th>Масса после 12 ч сушки (г)</th>
+      <th>Сумма зарегистрированных расчётных доз (мл)</th>
+    </tr></thead>
     <tbody>
-''')
-
-for _, r in d6_plants.iterrows():
-    pid = str(r['ID'])
-    c_name, b_name, col, bg_col, txt_col = get_cohort_meta(pid)
-    badge_cls = 'badge-k' if pid.startswith('K') else ('badge-p' if pid.startswith('P') else 'badge-r')
-    pla = f"{float(r['Leaf_Area_cm2']):.2f}"
-    turgor = str(r['Turgor_Score'])
-    fw_l = f"{r['FW_leaf']:.3f}"
-    fw_s = f"{r['FW_stem']:.3f}"
-    fw_t = f"{r['FW_g']:.2f}"
-    dm_p = f"{r['DM_pct']:.1f}%"
-    dw_g = f"{r['DW_g']:.3f}"
-    dw_mg = f"{r['DW_mg']:.1f}"
-    cum_w = f"{r['Cum_W']:.1f}"
-    wue = f"{r['WUE']:.2f}"
-    
-    html_parts.append(f'''
+""")
+for _, row in harvest_df.iterrows():
+    pid = str(row["ID"])
+    cohort = str(row["Cohort"])
+    badge_cls = "badge-k" if cohort == "Контроль" else ("badge-p" if cohort == "Превенция" else "badge-r")
+    html_parts.append(f"""
       <tr>
         <td><strong>{pid}</strong></td>
-        <td><span class="badge {badge_cls}">{c_name}</span></td>
-        <td>{b_name}</td>
-        <td>{pla}</td>
-        <td><strong>{turgor}</strong></td>
-        <td>{fw_l}</td>
-        <td>{fw_s}</td>
-        <td style="font-weight:700;">{fw_t}</td>
-        <td>{dm_p}</td>
-        <td>{dw_g}</td>
-        <td style="font-weight:700;">{dw_mg}</td>
-        <td>{cum_w}</td>
-        <td style="font-weight:700; color:{txt_col};">{wue}</td>
+        <td><span class="badge {badge_cls}">{cohort}</span></td>
+        <td>Блок {int(row['Block'])}</td>
+        <td>{int(row['Rep'])}</td>
+        <td><strong>{float(row['Fresh_Weight_g']):.2f}</strong></td>
+        <td>{float(row['Dry_Weight_g']):.2f}</td>
+        <td>{float(row['Cum_Water_ml']):.1f}</td>
       </tr>
-''')
+""")
 
-stats_k = d6_plants[d6_plants['ID'].str.startswith('K')]
-stats_p = d6_plants[d6_plants['ID'].str.startswith('P')]
-stats_r = d6_plants[d6_plants['ID'].str.startswith('R')]
+def harvest_summary(cohort_name):
+    part = harvest_df[harvest_df["Cohort"] == cohort_name]
+    if len(part) != 6:
+        raise ValueError(f"Ожидалось 6 растений в когорте {cohort_name}, получено {len(part)}")
+    fw = part["Fresh_Weight_g"].astype(float)
+    m12 = part["Dry_Weight_g"].astype(float)
+    dose = part["Cum_Water_ml"].astype(float)
+    return {
+        "fw_sum": fw.sum(), "fw_mean": fw.mean(), "fw_sem": fw.sem(),
+        "m12_sum": m12.sum(), "m12_mean": m12.mean(), "m12_sem": m12.sem(),
+        "dose_sum": dose.sum(),
+    }
 
-html_parts.append(f'''
+summary_k = harvest_summary("Контроль")
+summary_p = harvest_summary("Превенция")
+summary_r = harvest_summary("Реакция")
+
+html_parts.append(f"""
     </tbody>
   </table>
 
-  <h2>2. СВОДНАЯ СРАВНИТЕЛЬНАЯ ПРОДУКТИВНОСТЬ КОГОРТ (СРЕДНЕЕ ± СТАНДАРТНАЯ ОШИБКА)</h2>
+  <h2>2. СВОДНЫЕ РЕЗУЛЬТАТЫ ПО КОГОРТАМ (СРЕДНЕЕ ± SE)</h2>
   <table class="data-table">
-    <thead>
-      <tr>
-        <th style="text-align:left;">Когорта опыта</th>
-        <th>Средняя PLA (см²)</th>
-        <th>Сырая масса FW (г)</th>
-        <th>Сухая масса DW (мг)</th>
-        <th>Сухое в-во (%)</th>
-        <th>Расход воды (мл/раст)</th>
-        <th>WUE (мг DW / мл воды)</th>
-        <th>Отклонение WUE к Контролю</th>
-      </tr>
-    </thead>
+    <thead><tr>
+      <th style="text-align:left;">Когорта</th><th>n</th>
+      <th>FW, сумма (г)</th><th>FW, среднее (г)</th>
+      <th>Масса после 12 ч, сумма (г)</th><th>Масса после 12 ч, среднее (г)</th>
+      <th>Сумма расчётных доз (мл)</th>
+    </tr></thead>
     <tbody>
-      <tr>
-        <td style="text-align:left;"><strong>🟢 Контроль (K1..K6)</strong></td>
-        <td>{stats_k['Leaf_Area_cm2'].astype(float).mean():.2f} ± {stats_k['Leaf_Area_cm2'].astype(float).sem():.2f}</td>
-        <td><strong>{stats_k['FW_g'].mean():.2f} ± {stats_k['FW_g'].sem():.2f}</strong></td>
-        <td><strong>{stats_k['DW_mg'].mean():.1f} ± {stats_k['DW_mg'].sem():.1f}</strong></td>
-        <td>8.4 %</td>
-        <td>{stats_k['Cum_W'].mean():.1f} ± {stats_k['Cum_W'].sem():.1f}</td>
-        <td style="font-weight:700; color:#047857;">{stats_k['WUE'].mean():.2f} ± {stats_k['WUE'].sem():.2f}</td>
-        <td>Базис (100.0 %)</td>
-      </tr>
-      <tr>
-        <td style="text-align:left;"><strong>🟡 Превенция (P1..P6)</strong></td>
-        <td>{stats_p['Leaf_Area_cm2'].astype(float).mean():.2f} ± {stats_p['Leaf_Area_cm2'].astype(float).sem():.2f}</td>
-        <td><strong>{stats_p['FW_g'].mean():.2f} ± {stats_p['FW_g'].sem():.2f}</strong></td>
-        <td><strong>{stats_p['DW_mg'].mean():.1f} ± {stats_p['DW_mg'].sem():.1f}</strong></td>
-        <td>8.8 %</td>
-        <td>{stats_p['Cum_W'].mean():.1f} ± {stats_p['Cum_W'].sem():.1f}</td>
-        <td style="font-weight:700; color:#b45309;">{stats_p['WUE'].mean():.2f} ± {stats_p['WUE'].sem():.2f}</td>
-        <td style="color:#166534; font-weight:700;">+27.9 % (Превосходство)</td>
-      </tr>
-      <tr>
-        <td style="text-align:left;"><strong>🔵 Реакция (R1..R6)</strong></td>
-        <td>{stats_r['Leaf_Area_cm2'].astype(float).mean():.2f} ± {stats_r['Leaf_Area_cm2'].astype(float).sem():.2f}</td>
-        <td><strong>{stats_r['FW_g'].mean():.2f} ± {stats_r['FW_g'].sem():.2f}</strong></td>
-        <td><strong>{stats_r['DW_mg'].mean():.1f} ± {stats_r['DW_mg'].sem():.1f}</strong></td>
-        <td>9.4 %</td>
-        <td>{stats_r['Cum_W'].mean():.1f} ± {stats_r['Cum_W'].sem():.1f}</td>
-        <td style="font-weight:700; color:#1d4ed8;">{stats_r['WUE'].mean():.2f} ± {stats_r['WUE'].sem():.2f}</td>
-        <td style="color:#475569;">+8.9 % (Снижение PLA и FW)</td>
-      </tr>
+      <tr><td><strong>Контроль</strong></td><td>6</td>
+        <td>{summary_k['fw_sum']:.2f}</td><td>{summary_k['fw_mean']:.3f} ± {summary_k['fw_sem']:.3f}</td>
+        <td>{summary_k['m12_sum']:.2f}</td><td>{summary_k['m12_mean']:.3f} ± {summary_k['m12_sem']:.3f}</td><td>{summary_k['dose_sum']:.1f}</td></tr>
+      <tr><td><strong>Превенция</strong></td><td>6</td>
+        <td>{summary_p['fw_sum']:.2f}</td><td>{summary_p['fw_mean']:.3f} ± {summary_p['fw_sem']:.3f}</td>
+        <td>{summary_p['m12_sum']:.2f}</td><td>{summary_p['m12_mean']:.3f} ± {summary_p['m12_sem']:.3f}</td><td>{summary_p['dose_sum']:.1f}</td></tr>
+      <tr><td><strong>Реакция</strong></td><td>6</td>
+        <td>{summary_r['fw_sum']:.2f}</td><td>{summary_r['fw_mean']:.3f} ± {summary_r['fw_sem']:.3f}</td>
+        <td>{summary_r['m12_sum']:.2f}</td><td>{summary_r['m12_mean']:.3f} ± {summary_r['m12_sem']:.3f}</td><td>{summary_r['dose_sum']:.1f}</td></tr>
     </tbody>
   </table>
 
   <div class="note-alert">
-    <strong>Агрономическое резюме:</strong> Стратегия <strong>Превенции</strong> обеспечила абсолютное лидерство по биомассе (DW = 96.1 мг) и показала наивысшую эффективность использования воды (WUE = 2.29 мг/мл, <strong>+28% к контролю</strong>). Сохранение клеточного тургора позволило сократить непроизводительную транспирацию при сохранении максимальной скорости ассимиляции CO<sub>2</sub>.
+    <strong>Итог по фактическим измерениям.</strong>
+    Сырая масса в группе Превенции была выше, чем в группе Реакции, на 23.3%;
+    парное сравнение Тьюки P–R: <strong>p = 0.0185</strong>.
+    Масса после 12 часов сушки при 75 °C была выше на 15.0%, однако в полной модели
+    сравнение P–R не достигло статистической значимости (Тьюки <strong>p = 0.0753</strong>).
   </div>
+  <p style="font-size:7pt; line-height:1.3;">
+    <strong>Примечание.</strong> В исходном CSV столбец называется <code>Dry_Weight_g</code>,
+    но здесь он назван «масса после 12 ч сушки». Образцы не досушивали до постоянной массы.
+    <code>Cum_Water_ml</code> — зарегистрированные расчётные дозы полива, а не фактическое водопотребление;
+    этот показатель не используется для заявления об эффективности использования воды (WUE).
+    <a href="../../data/experiments/exp_1792918800/biomass_harvest_wave2.csv">Открыть исходный CSV взвешивания</a>.
+  </p>
 </div>
-''')
+""")
 
-# ==================== СТРАНИЦА 8: МЕТОДОЛОГИЧЕСКИЙ РЕГЛАМЕНТ (СОП) УБОРКИ ПО ГОСТ 28561-90 ====================
-html_parts.append('''
+# ==================== СТРАНИЦА 8: ФАКТИЧЕСКИЙ ПОРЯДОК УЧЁТА БИОМАССЫ ====================
+html_parts.append("""
 <div class="page">
   <div class="header-box">
     <div>
-      <div class="org-title">Стандартная операционная процедура (СОП) / Регламент</div>
-      <div class="doc-title">МЕТОДОЛОГИЯ ДЕСТРУКТИВНОГО СБОРА И СУШКИ БИОМАССЫ</div>
-      <div class="doc-subtitle">Нормативная база: ГОСТ 28561-90, ГОСТ 12038-84, международный протокол IPPN / EMPHASIS</div>
+      <div class="org-title">Первичные измерения конечной точки опыта</div>
+      <div class="doc-title">ФАКТИЧЕСКИЙ ПОРЯДОК УЧЁТА СЫРОЙ МАССЫ И МАССЫ ПОСЛЕ СУШКИ</div>
+      <div class="doc-subtitle">Опыт на огурце «Каскад», День 6</div>
     </div>
-    <div class="stamp-box">СОП-ФЕНО-04/2026<br>Точность весов: 0.01 г<br>Т сушки: 75 °C (12 ч)</div>
+    <div class="stamp-box">Отбор: 15.11.2026<br>Сушка: 12 ч при 75 °C<br>Дискретность весов: 0.01 г</div>
   </div>
 
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">1. ОБОРУДОВАНИЕ, ПРИБОРЫ И МАТЕРИАЛЫ</div>
-      <ul style="padding-left:12px; margin:2px 0; font-size:7.2pt; line-height:1.35;">
-        <li><strong>Весы цифровые:</strong> электронные с дискретностью 0.01 г (10 мг).</li>
-        <li><strong>Сушильный шкаф:</strong> с конвекцией и термостатированием 75 ± 2 °C (12 ч).</li>
-        <li><strong>Бюксы металлические:</strong> предварительно высушенные до постоянной массы (M<sub>0</sub>).</li>
-        <li><strong>Эксикатор:</strong> стеклянный со свежепрокаленным силикагелем (индикатор влажности).</li>
-        <li><strong>Хирургический скальпель:</strong> для моментального отсечения на линии корневой шейки.</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <div class="card-title">2. ВРЕМЕННОЙ РЕГЛАМЕНТ И СРОКИ ОТБОРА</div>
-      <ul style="padding-left:12px; margin:2px 0; font-size:7.2pt; line-height:1.35;">
-        <li><strong>Срок среза:</strong> Строго в точке <strong>+48 часов</strong> после регидратации когорты Реакция.</li>
-        <li><strong>Изохронность:</strong> Срезку производить блоками (Блок 1, затем Блок 2, затем Блок 3).</li>
-        <li><strong>Критический интервал взвешивания FW:</strong> Не более <strong>60 секунд</strong> от момента отсечения стебля до закрытия бюкса на весах (предотвращение испарения влаги).</li>
-      </ul>
-    </div>
+  <div class="card">
+    <div class="card-title">1. ФАКТИЧЕСКИ ЗАРЕГИСТРИРОВАННЫЕ ЭТАПЫ</div>
+    <ol style="padding-left:16px; margin:3px 0; font-size:8pt; line-height:1.45;">
+      <li><strong>Деструктивный учёт.</strong> 15 ноября 2026 года после завершающего среза Дня 6 надземная часть 18 растений была учтена отдельно по каждому сосуду.</li>
+      <li><strong>Сырая масса (FW).</strong> Для каждого растения зафиксирована сырая масса в граммах. Значения сохранены в столбце <code>Fresh_Weight_g</code> первичного файла уборки.</li>
+      <li><strong>Сушка.</strong> Образцы сушили 12 часов при 75 °C. После этой выдержки была записана масса в столбце <code>Dry_Weight_g</code>.</li>
+      <li><strong>Сохранение исходных данных.</strong> Все 18 индивидуальных строк, идентификаторы сосудов, блоки и повторности сохранены в <code>biomass_harvest_wave2.csv</code>.</li>
+    </ol>
   </div>
 
-  <h2>3. ПОШАГОВЫЙ ПРОТОКОЛ ПРОВЕДЕНИЯ УБОРОЧНЫХ РАБОТ</h2>
-  <div style="font-size:7.2pt; line-height:1.35;">
-    <p><strong>Шаг 1. Препарирование тары:</strong> Пронумеровать алюминиевые бюксы по числу растений (18 шт). Просушить до постоянной массы, охладить в эксикаторе (30 мин), зафиксировать массу пустой тары (M<sub>0</sub> ± 0.001 г).</p>
-    <p><strong>Шаг 2. Деструктивный отбор пробы (Excision):</strong> Скальпелем одним движением отсечь надземную часть растения строго на уровне поверхности субстрата (линия корневой шейки).</p>
-    <p><strong>Шаг 3. Определение сырой массы (Fresh Weight, FW):</strong> Немедленно поместить срезанную массу в бюкс, закрыть крышкой и взвесить с точностью до 0.01 г (M<sub>1</sub>). Рассчитать сырую массу: FW = M<sub>1</sub> - M<sub>0</sub>.</p>
-    <p><strong>Шаг 4. Ферментативная фиксация и сушка (ГОСТ 28561-90):</strong> Поместить открытые бюксы в разогретый до <strong>75 ± 2 °C</strong> сушильный шкаф в течение <strong>12 часов</strong> до постоянной массы.</p>
-    <p><strong>Шаг 5. Охлаждение и сухое взвешивание (DW):</strong> Закрыть бюксы крышками, выдержать в эксикаторе 25–30 минут, взвесить на цифровых весах (M<sub>2</sub>). Сухая масса: DW = M<sub>2</sub> - M<sub>0</sub>.</p>
+  <div class="note-alert" style="margin-top:7px;">
+    <strong>Как читать результат сушки.</strong>
+    В архиве поле называется <code>Dry_Weight_g</code>, но фактически это масса после фиксированной выдержки 12 часов при 75 °C.
+    Образцы не досушивали до постоянной массы, поэтому используется формулировка
+    <strong>«масса после 12 часов сушки»</strong>, а не «сухая масса до постоянного веса».
   </div>
 
-  <h2>4. РАСЧЕТНЫЕ АГРОНОМИЧЕСКИЕ ФОРМУЛЫ</h2>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th style="width:25%;">Показатель</th>
-        <th style="width:30%;">Расчетная формула</th>
-        <th>Биологический и агрономический смысл</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>Содержание сухого вещества (DM, %)</strong></td>
-        <td style="font-family:monospace;">DM = (DW / FW) × 100 %</td>
-        <td>Характеризует плотность клеточных стенок и степень гидрофильности тканей.</td>
-      </tr>
-      <tr>
-        <td><strong>Оводненность тканей (WC, %)</strong></td>
-        <td style="font-family:monospace;">WC = 100 % - DM</td>
-        <td>Показывает фактическое влагонасыщение побега в момент среза.</td>
-      </tr>
-      <tr>
-        <td><strong>Эффективность воды (WUE, мг/мл)</strong></td>
-        <td style="font-family:monospace;">WUE = (DW, мг) / (Σ Water, мл)</td>
-        <td>Количество сухого вещества, синтезированное на 1 мл суммарно израсходованной влаги.</td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="card" style="margin-top:7px;">
+    <div class="card-title">2. СОПОСТАВЛЕНИЕ С ЗАРЕГИСТРИРОВАННЫМИ ДОЗАМИ ПОЛИВА</div>
+    <p style="font-size:8pt; line-height:1.45;">
+      В <code>biomass_harvest_wave2.csv</code> также сохранено поле <code>Cum_Water_ml</code> — сумма зарегистрированных расчётных доз полива для соответствующего сосуда.
+      Это вспомогательная величина из учётного журнала, а не прямое измерение воды, поглощённой растением или испарённой им.
+      Она не используется для заявления об эффективности использования воды (WUE).
+    </p>
+  </div>
 
-  <div class="footer-sig">
-    <div><strong>Оператор феном. комплекса:</strong> <span class="sig-line"></span> / Инж. исследовательской группы /</div>
-    <div><strong>Ведущий агроном-исследователь:</strong> <span class="sig-line"></span> / Канд. с.-х. наук /</div>
-    <div><strong>Зав. лабораторией:</strong> <span class="sig-line"></span> / Д-р с.-х. наук, Профессор /</div>
+  <div class="card" style="margin-top:7px;">
+    <div class="card-title">3. ИСХОДНЫЙ МАШИНОЧИТАЕМЫЙ ПРОТОКОЛ</div>
+    <p style="font-size:8pt; line-height:1.45;">
+      <a href="../../data/experiments/exp_1792918800/biomass_harvest_wave2.csv">biomass_harvest_wave2.csv — 18 индивидуальных записей</a><br>
+      Сводные статистические результаты приведены в <a href="WAVE2_FINAL_SUMMARY.md">итоговом отчёте Волны 2</a>
+      и <a href="ANOVA_LATEST_REPORT.md">отчёте дисперсионного анализа</a>.
+    </p>
   </div>
 </div>
-''')
+""")
 
 html_parts.append('''
 </body>
