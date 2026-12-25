@@ -654,7 +654,7 @@ def render_wave2_active_pot_card(
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 13px;">
             <div>
                 Расчетный &Delta;T: <strong id="live_delta_t" style="font-size: 15px; color: #0284c7;">--</strong>
-                <span style="font-size: 11px; color: #64748b;">(лист &epsilon;=0.98)</span>
+                <span style="font-size: 11px; color: #64748b;">(лист &epsilon;=0.96)</span>
             </div>
             <div>
                 Статус дозы полива: <strong id="live_dose_display">{dose_html}</strong>
