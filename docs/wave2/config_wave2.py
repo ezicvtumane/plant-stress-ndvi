@@ -36,6 +36,10 @@ EXPERIMENT_META = {
     "control_baseline_min_quorum": CONTROL_BASELINE_MIN_QUORUM,  # Кворум контрольного базиса K1–K6 (4/6)
     "turgor_reaction_trigger_score": 2,  # Балл <= 2: лист лег на бортик горшка
     "k_bal_ptfe": 1.150,
+    "k_bal_calibration_version": "calib-kbal-s2-2026-11-07",
+    "k_bal_calibration_exposure_profile": "2026-11-07: NIR 850nm 5000 µs/gain 115; Red 660nm 100 µs/gain 40",
+    "k_bal_capture_exposure_profile": "From 2026-11-10: NIR 850nm 10000 µs/gain 120 (2-frame average); Red 660nm 50 µs/gain 40 (3-frame average)",
+    "k_bal_revalidated_after_exposure_change": False,
 }
 
 TURGOR_SCALE = {
