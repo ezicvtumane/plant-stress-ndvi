@@ -29,7 +29,7 @@ EXPERIMENT_META = {
     "pot_tare_g": 5.0,
     "target_weight_gross_g": 100.0,
     "biomass_pla_coeff": 0.06,  # Правило №1 (опционально; в активном этапе Option A отключено)
-    "emissivity_lwir": 0.98,
+    "emissivity_lwir": 0.96,  # UTi120S display setting (PHOTO_ALBUM.md, Fig. 4.3)
     "threshold_delta_delta_t": 0.6,  # Правило №2: нормированный триггер ΔΔT >= +0.6 °C относительно контроля
     "cluster_min_plants": 4,  # Кворум: минимум 4 из 6 растений когорты
     "cluster_total_plants": 6,
