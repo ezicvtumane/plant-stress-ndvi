@@ -45,7 +45,7 @@ WAVE2_EXPERIMENT_META = {
     "cluster_total_plants": 6,
     "control_baseline_min_quorum": CONTROL_BASELINE_MIN_QUORUM,
     "turgor_reaction_trigger_score": 2,
-    "emissivity_lwir": 0.98,
+    "emissivity_lwir": 0.96,  # UTi120S display setting, confirmed in PHOTO_ALBUM.md Fig. 4.3
     "k_bal_ptfe": 1.150,
     "k_bal_calibration_version": "calib-kbal-s2-2026-11-07",
     "k_bal_calibration_exposure_profile": "2026-11-07: NIR 850nm 5000 µs / gain 115; Red 660nm 100 µs / gain 40",
