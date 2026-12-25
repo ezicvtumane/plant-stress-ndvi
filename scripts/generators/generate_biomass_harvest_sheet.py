@@ -59,7 +59,7 @@ def calc_biomass_row(row):
     wc_pct = 100.0 - dm_pct
     cum_w = df[df['ID'] == row['ID']]['Water_Dose_ml'].astype(float).sum()
     ratio_mg_ml = dw_mg / cum_w if cum_w > 0 else 0
-    return pd.Series([round(fw_leaf, 3), round(fw_stem, 3), round(fw_total, 2), round(dw_g, 3), round(dw_mg, 1), round(dm_pct, 1), round(wc_pct, 1), round(wue, 2), round(cum_w, 1)],
+    return pd.Series([round(fw_leaf, 3), round(fw_stem, 3), round(fw_total, 2), round(dw_g, 3), round(dw_mg, 1), round(dm_pct, 1), round(wc_pct, 1), round(ratio_mg_ml, 2), round(cum_w, 1)],
                      index=['FW_leaf', 'FW_stem', 'FW_g', 'DW_g', 'DW_mg', 'DM_pct', 'WC_pct', 'Ratio_mg_ml', 'Cum_W'])
 
 b_df = d6_plants.apply(calc_biomass_row, axis=1)
