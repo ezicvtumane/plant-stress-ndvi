@@ -107,4 +107,4 @@ RELAY_ACTIVE_LOW = True
 FLASH_SETTLING_TIME_SEC = 0.15  # Stabilization delay after switching relay before frame capture
 
 # Thermal Imaging Configuration (UNI-T UTi120S)
-LEAF_EMISSIVITY = 0.98  # Standard emissivity for plant leaves (Pisum sativum L.)
+LEAF_EMISSIVITY = 0.96  # UTi120S display setting recorded in PHOTO_ALBUM.md Fig. 4.3
