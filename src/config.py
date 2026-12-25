@@ -47,11 +47,14 @@ KBAL_CALIBRATION_PROFILES = {
         "calibration_version": "calib-kbal-s2-2026-11-07",
         "series": "Series 2 (Cucumis sativus, Wave 2)",
         "camera": "Sony IMX179 NoIR M12 (1280x960)",
-        "exposure_profile": "NIR 850nm: 10000 (gain 120, 2-frame avg); Red 660nm: 50 (gain 40, 3-frame avg)",
+        "calibration_exposure_profile": "2026-11-07: NIR 850nm 5000 µs / gain 115; Red 660nm 100 µs / gain 40",
+        "capture_exposure_profile": "From 2026-11-10: NIR 850nm 10000 µs / gain 120 (2-frame average); Red 660nm 50 µs / gain 40 (3-frame average)",
+        "exposure_profile": "Current capture profile since 2026-11-10; calibration profile remains the 2026-11-07 settings above",
         "k_bal": 1.150,
         "date": "2026-11-07",
         "ptfe_reference_archived": False,
-        "notes": "Active runtime value stored in data/calibrated_k_bal.txt; raw PTFE frame from 2026-11-07 not archived; exposure & pre-LED dark averaging optimized 2026-11-10",
+        "revalidated_after_exposure_change": False,
+        "notes": "k_bal=1.150 was recorded on 2026-11-07 at NIR 5000/115 and Red 100/40. Capture settings changed on 2026-11-10 to NIR 10000/120 and Red 50/40; no repeat PTFE calibration is documented after that change. Runtime value remains historical, not revalidated for the later capture profile.",
     },
 }
 FLAT_FIELD_K_FACTOR = 0.0518  # Lens vignetting compensation factor for edge cells
