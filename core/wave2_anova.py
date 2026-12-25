@@ -38,7 +38,7 @@ TRAIT_LABELS = {
     "ndvi": "Индекс NDVI",
     "pla_cm2": "Площадь листа (см²)",
     "turgor": "Балл тургора (1–4)",
-    "dw_g": "Сухая биомасса DW (г)",
+    "dw_g": "Масса после 12 ч сушки (г)",
     "fw_g": "Сырая биомасса FW (г)",
 }
 
@@ -257,7 +257,7 @@ def dospekhov_two_way_anova_engine(df: pd.DataFrame, trait: str) -> Dict[str, An
 
 def _compute_grcbd_harvest_trait_stats(df: pd.DataFrame, col: str) -> Dict[str, Any]:
     """
-    Точный двухфакторный дисперсионный анализ (GRCBD 3x3x2, N=18) для конечных точек урожая (FW / DW):
+    Точный двухфакторный дисперсионный анализ (GRCBD 3x3x2, N=18) для конечных точек учёта массы (сырая FW / масса после 12 ч сушки):
     - Полная модель со взаимодействием (df_e = 9): F_cohort, F_block, F_interaction, НСР05/01, Тьюки HSD, LSD.
     - Аддитивная модель с пулированием SS_AB в ошибку (df_e = 13): F_cohort, p_cohort, Тьюки HSD.
     """
@@ -385,7 +385,7 @@ def compute_harvest_biomass_analysis(harvest_csv_path: str) -> Optional[Dict[str
     """
     Загружает data/experiments/exp_1792918800/biomass_harvest_wave2.csv и выполняет
     воспроизводимый расчёт Two-Way ANOVA (полная df_e=9 и аддитивная df_e=13)
-    и парных сравнений Тьюки HSD для сырой (FW) и сухой (DW) биомассы.
+    и парных сравнений Тьюки HSD для сырой массы (FW) и массы после 12 ч сушки.
     """
     if not harvest_csv_path or not os.path.exists(harvest_csv_path):
         return None
@@ -699,7 +699,7 @@ def analyze_wave2_dataset(
         )
         status_badge = "🏆 ФИНАЛЬНЫЙ СРЕЗ УРОЖАЯ (HARVEST ENDPOINT)"
         badge_color = "#059669"
-        verdict = f"Первичная конечная точка (сухая биомасса DW): Превенция {p_dw_mean} г vs Реакция {r_dw_mean} г (разница {diff_pct:+}%, {dw_stat_txt})."
+        verdict = f"Масса после 12 ч сушки: Превенция {p_dw_mean} г vs Реакция {r_dw_mean} г (разница {diff_pct:+}%, {dw_stat_txt}); основной количественный результат по урожаю оценивается по сырой массе FW."
 
     elif not has_mixed_dates and r_eval["is_triggered"]:
         phase = "reaction_trigger"
@@ -707,8 +707,8 @@ def analyze_wave2_dataset(
         badge_color = "#2563eb"
         k_turgor_disp = traits_results['turgor']['k_mean'] if traits_results['turgor']['k_mean'] is not None else "--"
         verdict = (
-            f"Триггер увядания сработал по кворуму ({r_eval['triggered_count']}/6 растений с тургором ≤ 2; "
-            f"средний балл Реакции {r_turgor} против контроля {k_turgor_disp}). Реакционный полив активирован!"
+            f"Визуальный триггер потери тургора достигнут у {r_eval['triggered_count']}/6 растений (оценка ≤ 2; "
+            f"средний балл Реакции {r_turgor} против контроля {k_turgor_disp}). Оператор выполнил восстановительный полив вручную."
         )
 
     elif (
@@ -726,9 +726,9 @@ def analyze_wave2_dataset(
         badge_color = "#eab308"
         r_disp = f"{r_turgor:.1f}" if r_turgor is not None else "--"
         verdict = (
-            f"Термографический триггер подтвержден статистически (2-way GRCBD) и по кворуму ({p_eval['triggered_count']}/6 с ΔΔT ≥ +0.6°C): "
+            f"Температурный сигнал достиг порога по кворуму ({p_eval['triggered_count']}/6 с ΔΔT ≥ +0.6°C; анализ дневного среза 2-way GRCBD): "
             f"перегрев Превенции ({p_dt_mean}°C против Контроля {k_dt_mean}°C; ΔT F={dt_res['f_cohort']}, {_format_p_value(p_val_dt, with_prefix=True)}) "
-            f"при сохранённом тургоре Реакции (балл {r_disp}). Превентивный полив активирован!"
+            f"при сохранённом тургоре Реакции (балл {r_disp}). Сигнал показан оператору; превентивный полив выполнен вручную."
         )
 
     elif (
@@ -927,7 +927,7 @@ def analyze_wave2_dataset(
             "",
             "---",
             "",
-            "### Финальный деструктивный учет биомассы (biomass_harvest_wave2.csv: FW — День 6; DW — после 12 ч сушки при 75 °C, цена деления весов 0.01 г)",
+            "### Финальный деструктивный учёт массы (biomass_harvest_wave2.csv: FW — День 6; Dry_Weight_g — масса после 12 ч сушки при 75 °C, цена деления весов 0.01 г)",
             "",
             "| Показатель биомассы | Режим модели | Контроль (M ± SE) | Превенция (M ± SE) | Реакция (M ± SE) | Суммы (K / P / R) | Когорта (F) | p (когорта) | Блок (F) | p (блок) | Взаимод. (F) | p (взаимод.) | НСР₀₅ | НСР₀₁ |",
             "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -943,7 +943,7 @@ def analyze_wave2_dataset(
                 f"| {fw_full['lsd_05']:.3f} г | {fw_full['lsd_01']:.3f} г |"
             ),
             (
-                f"| **Сухая масса DW (г) — первичная КТ** | Two-Way ANOVA (полная, df_e=9) "
+                f"| **Масса после 12 ч сушки (г), полная модель** | Two-Way ANOVA (полная, df_e=9) "
                 f"| {dw['means']['Control']:.3f} ± {dw['ses']['Control']:.3f} "
                 f"| {dw['means']['Prevention']:.3f} ± {dw['ses']['Prevention']:.3f} "
                 f"| {dw['means']['Reaction']:.3f} ± {dw['ses']['Reaction']:.3f} "
@@ -954,7 +954,7 @@ def analyze_wave2_dataset(
                 f"| {dw_full['lsd_05']:.4f} г | {dw_full['lsd_01']:.4f} г |"
             ),
             (
-                f"| **Сухая масса DW (г) — аддитивная** | Two-Way ANOVA (аддитивная, df_e=13) "
+                f"| **Масса после 12 ч сушки (г), аддитивная модель** | Two-Way ANOVA (аддитивная, df_e=13) "
                 f"| {dw['means']['Control']:.3f} ± {dw['ses']['Control']:.3f} "
                 f"| {dw['means']['Prevention']:.3f} ± {dw['ses']['Prevention']:.3f} "
                 f"| {dw['means']['Reaction']:.3f} ± {dw['ses']['Reaction']:.3f} "
@@ -964,7 +964,7 @@ def analyze_wave2_dataset(
                 f"| {dw_add['lsd_05']:.4f} г | — |"
             ),
             (
-                f"| **Массовая доля воды в свежей ткани WC% ((FW − DW) / FW)** | Описательный анализ (не физиологический RWC) "
+                f"| **Относительная потеря массы после 12 ч сушки ((FW − M12) / FW)** | Описательный расчёт; не фактическая влажность ткани и не физиологический RWC "
                 f"| {wc['Control']['mean']:.2f} ± {wc['Control']['se']:.2f} % "
                 f"| {wc['Prevention']['mean']:.2f} ± {wc['Prevention']['se']:.2f} % "
                 f"| {wc['Reaction']['mean']:.2f} ± {wc['Reaction']['se']:.2f} % "
@@ -972,7 +972,7 @@ def analyze_wave2_dataset(
                 f"| — | — | — | — | — | — | — | — |"
             ),
             (
-                f"| **Продуктивность зарегистрированного гравиметрического полива** | мг DW / мл расчётной дозы "
+                f"| **Вспомогательное отношение массы после 12 ч сушки к расчётной дозе** | мг/мл; не WUE и не измерение водопотребления "
                 f"| {wp['Control']['dw_mg_per_ml']:.3f} мг/мл "
                 f"| **{wp['Prevention']['dw_mg_per_ml']:.3f} мг/мл** "
                 f"| {wp['Reaction']['dw_mg_per_ml']:.3f} мг/мл "
@@ -980,7 +980,7 @@ def analyze_wave2_dataset(
                 f"| — | — | — | — | — | — | — | — |"
             ),
             "",
-            "#### Апостериорные парные сравнения Тьюки HSD (Tukey HSD) для FW и DW",
+            "#### Апостериорные парные сравнения Тьюки HSD (Tukey HSD) для FW и массы после 12 ч сушки",
             "",
             "| Конечная точка и модель | Омнибусный тест (Когорта) | Тьюки K–P (p) | Тьюки K–R (p) | Тьюки P–R (p) | НСР₀₅ Доспехова P–R (p) |",
             "| :--- | :---: | :---: | :---: | :---: | :---: |",
@@ -990,12 +990,12 @@ def analyze_wave2_dataset(
                 f"| {fw_tf['K-P']['p']:.4f} | **{fw_tf['K-R']['p']:.4f}** | **{fw_tf['P-R']['p']:.4f}** | {fw_full['fisher_lsd']['P-R']['p']:.4f} |"
             ),
             (
-                f"| **Сухая масса DW** (полная, df_e = 9) "
+                f"| **Масса после 12 ч сушки** (полная, df_e = 9) "
                 f"| F = {dw_full['f_cohort']:.3f}, p = {dw_full['p_cohort']:.4f} "
                 f"| {dw_tf['K-P']['p']:.4f} | **{dw_tf['K-R']['p']:.4f}** | {dw_tf['P-R']['p']:.4f} | **{dw_lf['P-R']['p']:.4f}** |"
             ),
             (
-                f"| **Сухая масса DW** (аддитивная, df_e = 13) "
+                f"| **Масса после 12 ч сушки** (аддитивная, df_e = 13) "
                 f"| F = {dw_add['f_cohort']:.3f}, p = {dw_add['p_cohort']:.4f} "
                 f"| {dw_ta['K-P']['p']:.4f} | **{dw_ta['K-R']['p']:.4f}** | **{dw_ta['P-R']['p']:.4f}** | — |"
             ),
