@@ -198,7 +198,7 @@ def test_biomass_harvest_tukey_hsd_and_api_reproducibility(tmp_path):
     report_md = open(payload["report_file"], encoding="utf-8").read()
     for token in ("31.958", "1.611", "0.7772", "0.0185", "0.6873", "0.0753", "0.0323", "0.0372"):
         assert token in report_md, f"Отчёт /api/wave2/anova_report не содержит ожидаемое значение {token}"
-    assert "Основной результат по сырой массе FW" in report_md
+    assert "Основной результат по урожаю" in report_md
     assert "Масса после 12 ч сушки" in report_md
     assert "не WUE" in report_md
     assert "Сухая масса DW (г) — первичная КТ" not in report_md
