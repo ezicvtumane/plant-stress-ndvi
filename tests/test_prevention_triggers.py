@@ -641,3 +641,41 @@ def test_download_csv_resolves_production_wave2_path(monkeypatch):
     lines = [line for line in response.text.splitlines() if line.strip()]
     assert len(lines) == 134, f"Expected 134 lines (header + 133 rows), got {len(lines)}"
     assert "2026-11-15" in lines[-1]
+
+@pytest.mark.parametrize(
+    ("ret_n", "ret_r", "expected_message"),
+    [
+        (False, True, "NIR 850 нм"),
+        (True, False, "Red 660 нм"),
+        (False, False, "NIR 850 нм и Red 660 нм"),
+    ],
+)
+def test_wave2_capture_rejects_incomplete_optical_channels(
+    monkeypatch, tmp_path, ret_n, ret_r, expected_message
+):
+    """Неполный захват Red/NIR должен завершаться до записи сырых и обработанных файлов."""
+    data_dir = tmp_path / "data"
+    static_dir = tmp_path / "static"
+    data_dir.mkdir()
+    static_dir.mkdir()
+
+    monkeypatch.setattr(web_station, "DATA_DIR", str(data_dir))
+    monkeypatch.setattr(web_station, "STATIC_DIR", str(static_dir))
+    monkeypatch.setattr(web_station, "_run_calibrated_dual_strobe", lambda: {
+        "ret_n": ret_n,
+        "ret_r": ret_r,
+        "red_channel": np.ones((20, 20), dtype=np.float32),
+        "nir_channel": np.ones((20, 20), dtype=np.float32),
+        "frame_red": np.zeros((20, 20, 3), dtype=np.uint8),
+        "frame_nir": np.zeros((20, 20, 3), dtype=np.uint8),
+        "red_raw": np.ones((20, 20), dtype=np.float32),
+        "nir_raw": np.ones((20, 20), dtype=np.float32),
+        "amb_red": np.zeros((20, 20), dtype=np.float32),
+        "amb_nir": np.zeros((20, 20), dtype=np.float32),
+    })
+
+    with pytest.raises(RuntimeError, match=expected_message):
+        web_station.do_hardware_capture_wave2("K1")
+
+    assert list(data_dir.rglob("*.npz")) == []
+    assert list(static_dir.rglob("*.jpg")) == []
