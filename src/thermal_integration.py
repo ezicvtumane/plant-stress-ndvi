@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 class ThermalAnalyzer:
     """
-    Analyzes thermograms and thermal metrics from UNI-T UTi120S (NETD < 0.06 °C, e = 0.98).
+    Analyzes thermograms and thermal metrics from UNI-T UTi120S (NETD < 0.06 °C, recorded device emissivity e = 0.96).
     Calculates:
       1. Leaf-to-air temperature differential: Delta_T = T_leaf - T_air
       2. Crop Water Stress Index (CWSI):
