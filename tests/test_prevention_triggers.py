@@ -662,8 +662,8 @@ def test_wave2_capture_rejects_incomplete_optical_channels(
     """Неполный захват Red/NIR должен завершаться до записи сырых и обработанных файлов."""
     data_dir = tmp_path / "data"
     static_dir = tmp_path / "static"
-    data_dir.mkdir()
-    static_dir.mkdir()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    static_dir.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr(web_station, "DATA_DIR", str(data_dir))
     monkeypatch.setattr(web_station, "STATIC_DIR", str(static_dir))
