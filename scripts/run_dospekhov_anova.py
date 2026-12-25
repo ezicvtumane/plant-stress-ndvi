@@ -302,6 +302,9 @@ def generate_dospekhov_plots(df: pd.DataFrame, out_path: str, is_synthetic: bool
         "Сателлит": "#d62728" # Красный
     }
     
+    # Legacy-compatible generic pipeline: WUE_mg_ml is a pre-existing field name.
+    # For actual Wave 2 it contains only a ratio to registered/calculated irrigation doses,
+    # not measured plant water consumption or validated water-use efficiency.
     df_main = df[df["cohort"] != "Сателлит"]
     df_sat = df[df["cohort"] == "Сателлит"]
     
@@ -387,9 +390,9 @@ def format_anova_report(df: pd.DataFrame, is_synthetic: bool = False) -> str:
     traits = ["FW_g", "DW_g", "WC_pct", "WUE_mg_ml"]
     trait_names = {
         "FW_g": "Сырая масса надземной части (FW), г",
-        "DW_g": "Сухая масса надземной части (DW), г",
-        "WC_pct": "Относительная оводненность тканей (WC), %",
-        "WUE_mg_ml": "Эффективность водопотребления (WUE), мг/мл"
+        "DW_g": "Масса после 12 ч сушки (историческое поле DW), г",
+        "WC_pct": "Относительное уменьшение массы после 12 ч сушки, %",
+        "WUE_mg_ml": "Вспомогательное отношение массы к расчётной дозе (legacy WUE_mg_ml), мг/мл"
     }
     
     rep = []
@@ -397,8 +400,8 @@ def format_anova_report(df: pd.DataFrame, is_synthetic: bool = False) -> str:
         rep.append("=" * 82)
         rep.append("ВНИМАНИЕ: СИНТЕТИЧЕСКИЙ ТЕСТОВЫЙ ШАБЛОН ДЛЯ ВАЛИДАЦИИ СТАТИСТИЧЕСКОГО ПАЙПЛАЙНА")
         rep.append("(PIPELINE VALIDATION / MOCK DATA ONLY — НЕ ЯВЛЯЕТСЯ РЕЗУЛЬТАТОМ СБОРА УРОЖАЯ!)")
-        rep.append("Настоящий биологический сбор урожая Волны 2 (огурец «Каскад») состоится по завершении")
-        rep.append("стрессовой серии (посев 25.10.2026, всходы семядолей 28.10.2026).")
+        rep.append("Фактический учёт урожая Волны 2 завершён 15.11.2026; реальные измерения находятся")
+        rep.append("в data/experiments/exp_1792918800/biomass_harvest_wave2.csv. Этот отчёт использует только mock-данные.")
         rep.append("=" * 82)
         rep.append("")
     rep.append("=" * 82)
