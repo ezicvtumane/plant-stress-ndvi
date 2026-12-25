@@ -206,6 +206,12 @@ def test_task8_kbal_calibration_profiles_versioned():
     assert s1["ptfe_reference_archived"] is True
     assert s2["k_bal"] == WAVE2_EXPERIMENT_META["k_bal_ptfe"] == 1.150
     assert s2["calibration_version"] == WAVE2_EXPERIMENT_META["k_bal_calibration_version"]
+    assert "5000" in s2["calibration_exposure_profile"] and "100 µs" in s2["calibration_exposure_profile"]
+    assert "10000" in s2["capture_exposure_profile"] and "50 µs" in s2["capture_exposure_profile"]
+    assert s2["revalidated_after_exposure_change"] is False
+    assert WAVE2_EXPERIMENT_META["k_bal_calibration_exposure_profile"] == s2["calibration_exposure_profile"]
+    assert WAVE2_EXPERIMENT_META["k_bal_capture_exposure_profile"] == s2["capture_exposure_profile"]
+    assert WAVE2_EXPERIMENT_META["k_bal_revalidated_after_exposure_change"] is False
     assert cfg.ACTIVE_KBAL_CALIBRATION_PROFILE == "series2_imx179_v1"
 
 
