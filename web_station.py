@@ -3340,6 +3340,22 @@ def _run_calibrated_dual_strobe():
 def do_hardware_capture_wave2(pot_id: str):
     """Аппаратная съемка NoIR IMX179 для одиночного горшка Волны 2."""
     cap_res = _run_calibrated_dual_strobe()
+
+    # Не сохраняем частичное измерение: нулевой fallback допустим для диагностики
+    # нижнего уровня, но не должен превращаться в экспериментальную запись.
+    missing_channels = []
+    if not cap_res.get("ret_n") or cap_res.get("nir_channel") is None:
+        missing_channels.append("NIR 850 нм")
+    if not cap_res.get("ret_r") or cap_res.get("red_channel") is None:
+        missing_channels.append("Red 660 нм")
+    if missing_channels:
+        raise RuntimeError(
+            "Оптическое измерение прервано: не получен канал "
+            + " и ".join(missing_channels)
+            + ". Запись в экспериментальный журнал не создана; проверьте камеру, "
+              "подсветку и подключение реле, затем повторите съёмку."
+        )
+
     red_channel = cap_res["red_channel"]
     nir_channel = cap_res["nir_channel"]
     frame_red = cap_res["frame_red"]
