@@ -737,8 +737,8 @@ def do_hardware_spectral_capture(group_name: str):
 
     init_relay()
     if True:
-        # 1. Спектральная съемка NIR 850 нм (высокая экспозиция для преодоления ИК-фильтра C270)
-        # 1. Спектральная съемка NIR 850 нм (оптимальная экспозиция 2500/200 под C270 NoIR)
+        # 1. Спектральная съемка NIR 850 нм в этом legacy-пути: 5000 µs / gain 115.
+        # Не смешивать эти параметры с отдельным рабочим профилем Wave 2 в _run_calibrated_dual_strobe().
         set_v4l2_exposure(5000, 115)
         time.sleep(0.20)
         get_relay_controller().set_nir(True)
@@ -752,7 +752,7 @@ def do_hardware_spectral_capture(group_name: str):
         for _ in range(5): cap.grab()
         _, frame_amb_nir = cap.read()
 
-        # 2. Спектральная съемка RED 660 нм (калиброванная экспозиция 120/40 без клиппинга)
+        # 2. Спектральная съемка RED 660 нм в этом legacy-пути: 100 µs / gain 40.
         set_v4l2_exposure(100, 40)
         time.sleep(0.20)
         for _ in range(8): cap.grab()
