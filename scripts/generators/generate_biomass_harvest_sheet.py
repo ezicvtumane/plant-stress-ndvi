@@ -2,7 +2,7 @@
 """
 Генератор официального двухстороннего печатного бланка:
 «Акт и рабочий лист деструктивного сбора и сушки биомассы» (Волна 2, Огурец «Каскад»).
-Лицевая сторона (Стр. 1): Технологический регламент СОП, паспорт условий и эталонные прогнозы феном-комплекса.
+Лицевая сторона (Стр. 1): архивные расчётные ориентиры по PLA, не фактические результаты взвешивания.
 Оборотная сторона (Стр. 2): Полноразмерный рукописный бланк с крупными пустыми строками для заполнения ручкой.
 """
 
@@ -58,9 +58,9 @@ def calc_biomass_row(row):
     dw_g = dw_mg / 1000.0
     wc_pct = 100.0 - dm_pct
     cum_w = df[df['ID'] == row['ID']]['Water_Dose_ml'].astype(float).sum()
-    wue = dw_mg / cum_w if cum_w > 0 else 0
+    ratio_mg_ml = dw_mg / cum_w if cum_w > 0 else 0
     return pd.Series([round(fw_leaf, 3), round(fw_stem, 3), round(fw_total, 2), round(dw_g, 3), round(dw_mg, 1), round(dm_pct, 1), round(wc_pct, 1), round(wue, 2), round(cum_w, 1)],
-                     index=['FW_leaf', 'FW_stem', 'FW_g', 'DW_g', 'DW_mg', 'DM_pct', 'WC_pct', 'WUE', 'Cum_W'])
+                     index=['FW_leaf', 'FW_stem', 'FW_g', 'DW_g', 'DW_mg', 'DM_pct', 'WC_pct', 'Ratio_mg_ml', 'Cum_W'])
 
 b_df = d6_plants.apply(calc_biomass_row, axis=1)
 d6_plants = pd.concat([d6_plants, b_df], axis=1)
@@ -79,7 +79,7 @@ html = '''<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Лист журнала сбора биомассы — Волна 2 (Лицевая сторона и Оборот)</title>
+<title>Архивный предуборочный лист расчётных ориентиров — Волна 2</title>
 <style>
   @page {
     size: A4 landscape;
@@ -306,35 +306,38 @@ html += '''
   <div class="header-box">
     <div>
       <div class="org-title">Научно-технологический проект «PlantStation» | ГБОУ СОШ №282, Санкт-Петербург</div>
-      <div class="doc-title">ЛИСТ СБОРА БИОМАССЫ (ЛИЦЕВАЯ СТОРОНА: ОРИЕНТИРЫ И СОП)</div>
+      <div class="doc-title">АРХИВНЫЙ ПРЕДУБОРОЧНЫЙ ЛИСТ (РАСЧЁТНЫЕ ОРИЕНТИРЫ)</div>
       <div class="doc-subtitle">Опыт «Волна 2» (Огурец «Каскад», Cucumis sativus L., GRCBD 3×3×2, ID: exp_1792918800)</div>
     </div>
     <div class="stamp-box">
-      <strong>ЛИСТ 1: СПРАВОЧНЫЙ</strong><br>
-      Срез: +48ч регидратации<br>
-      Норматив: ГОСТ 28561-90
+      <strong>АРХИВНЫЙ ШАБЛОН</strong><br>
+      Прогнозные ориентиры по PLA<br>
+      Не протокол фактического взвешивания
     </div>
   </div>
 
+  <div class="note-alert" style="background:#fff7ed; border-left-color:#d97706; margin-bottom:5px;">
+    <strong>АРХИВНЫЙ ПРЕДУБОРОЧНЫЙ ШАБЛОН.</strong> Лицевая сторона содержит расчётные ориентиры, построенные по площади листа (PLA), а не результаты взвешивания. Они не использовались как фактические результаты опыта. Фактические значения 18 растений приведены в <a href="biomass_harvest_wave2.csv">biomass_harvest_wave2.csv</a> и итоговом лабораторном журнале. WUE не измерялась.
+  </div>
   <div class="meta-grid">
     <div class="meta-card">
-      <div class="meta-title">1. РЕГЛАМЕНТ СРЕЗКИ И ПРАВИЛО 60 СЕКУНД</div>
-      • Срезка производится <strong>строго по блокам GRCBD</strong> (Блок 1 → Блок 2 → Блок 3) для исключения дневного дрейфа.<br>
-      • Инструмент: острый скальпель, срез строго на уровне границы субстрата (корневая шейка).<br>
-      • ⏱ <strong>КРИТИЧЕСКИЙ ЛИМИТ:</strong> Не более <strong>60 секунд</strong> от среза до закрытия крышки бюкса на цифровых весах!
+      <div class="meta-title">1. ИСТОРИЧЕСКИЙ ПОРЯДОК УЧЁТА</div>
+      • Срез надземной части проводился 15.11.2026 после завершения Дня 6.<br>
+      • Сырую массу 18 растений фиксировали отдельно на цифровых весах с дискретностью 0.01 г.<br>
+      • Этот лист подготовлен до уборки и содержит модельные ориентиры; фактический результат приведён в итоговом CSV.
     </div>
     <div class="meta-card">
-      <div class="meta-title">2. РЕГЛАМЕНТ ТЕРМОСТАТИРОВАНИЯ И СУШКИ</div>
-      • <strong>Фаза 1 (Инактивация ферментов):</strong> Конвекционная сушка <strong>75 ± 2 °C</strong>.<br>
-      • <strong>Фаза 2 (Высушивание до const массы):</strong> Экспозиция <strong>12 часов</strong> до постоянной массы.<br>
-      • <strong>Охлаждение:</strong> Эксикатор с сухим силикагелем строго <strong>25–30 минут</strong> с закрытыми крышками перед взвешиванием.
+      <div class="meta-title">2. ФАКТИЧЕСКИ ВЫПОЛНЕННАЯ СУШКА</div>
+      • Образцы сушили <strong>12 часов при 75 °C</strong>.<br>
+      • После фиксированной выдержки записывали массу; до постоянной массы образцы не досушивали.<br>
+      • Поэтому в итогах используется термин <strong>«масса после 12 часов сушки»</strong>.
     </div>
     <div class="meta-card" style="background:#f0fdf4; border-color:#86efac;">
-      <div class="meta-title" style="color:#166534;">3. РАСЧЕТНЫЕ АГРОНОМИЧЕСКИЕ ФОРМУЛЫ</div>
-      • Сырая масса побега: <strong>FW = M₁ - M₀</strong> (г)<br>
-      • Сухая масса побега: <strong>DW = M₂ - M₀</strong> (г или мг = г × 1000)<br>
-      • Содержание сухого вещества: <strong>DM (%) = (DW / FW) × 100 %</strong><br>
-      • Эффективность использования воды: <strong>WUE = DW (мг) / Σ Полив (мл)</strong>
+      <div class="meta-title" style="color:#166534;">3. РАСЧЁТНЫЕ ФОРМУЛЫ ЛИСТА</div>
+      • Прогноз FW листьев: PLA × 0.060 г/см² (модельный коэффициент)<br>
+      • Прогноз FW стебля: 0.26 + PLA × 0.018 г (модельная оценка)<br>
+      • Прогноз массы после сушки рассчитывается по условной доле, заданной моделью.<br>
+      • Отношение прогнозной массы к расчётной дозе — вспомогательная модельная величина, <strong>не WUE</strong>.
     </div>
   </div>
 
@@ -353,7 +356,7 @@ html += '''
         <th style="width:65px; background:#1e293b;">DW пред.<br>(мг, феном)</th>
         <th style="width:55px; background:#1e293b;">DM пред.<br>(%, феном)</th>
         <th style="width:55px;">Σ Полив<br>(мл, факт)</th>
-        <th style="width:65px; background:#047857;">WUE пред.<br>(мг/мл)</th>
+        <th style="width:65px; background:#047857;">Прогноз массы / расчётная доза<br>(мг/мл)</th>
         <th>Агрономические примечания к растению</th>
       </tr>
     </thead>
@@ -373,9 +376,9 @@ for idx, r in d6_plants.iterrows():
     dw_pred = f"{r['DW_mg']:.1f}"
     dm_pred = f"{r['DM_pct']:.1f}%"
     cum_w = f"{r['Cum_W']:.1f}"
-    wue = f"{r['WUE']:.2f}"
+    ratio_mg_ml = f"{r['Ratio_mg_ml']:.2f}"
     
-    note = "Мощное развитие, высокая биомасса" if pid == 'K2' else ("Глубокий стресс, тургор 3, замедленный рост" if pid == 'R6' else ("Максимальная WUE, развитый листовой полог" if pid in ('P5', 'P6') else "Нормативное развитие"))
+    note = "Мощное развитие, высокая биомасса" if pid == 'K2' else ("Глубокий стресс, тургор 3, замедленный рост" if pid == 'R6' else ("Наибольшее модельное отношение прогнозной массы к расчётной дозе" if pid in ('P5', 'P6') else "Нормативное развитие"))
 
     sep_cls = 'block-sep' if prev_block is not None and b_num != prev_block else ''
     prev_block = b_num
@@ -394,7 +397,7 @@ for idx, r in d6_plants.iterrows():
         <td style="font-weight:700; background:#f1f5f9;">{dw_pred}</td>
         <td style="background:#f1f5f9;">{dm_pred}</td>
         <td style="font-family:monospace;">{cum_w}</td>
-        <td style="font-weight:700; color:{txt_col}; background:#f0fdf4;">{wue}</td>
+        <td style="font-weight:700; color:{txt_col}; background:#f0fdf4;">{ratio_mg_ml}</td>
         <td style="text-align:left; font-size:6.8pt;">{note}</td>
       </tr>
 '''
@@ -404,7 +407,7 @@ html += '''
   </table>
 
   <div class="note-alert" style="background:#fffbeb; border-left-color:#d97706;">
-    <strong>ВНИМАНИЕ ОПЕРАТОРУ:</strong> На обороте данного листа расположен полноразмерный рукописный протокол со свободными разлинованными строками для заполнения фактических измерений при срезке и сушке. Сравнивайте получаемые результаты взвешивания FW и DW со справочными ориентирами данной таблицы.
+    <strong>ВАЖНО ДЛЯ ЧТЕНИЯ:</strong> Значения FW, массы после сушки, доли сухого вещества и отношения массы к дозе на лицевой стороне являются модельными прогнозами по PLA, а не результатами взвешивания. Фактические значения всех 18 растений находятся в <a href="biomass_harvest_wave2.csv">biomass_harvest_wave2.csv</a> и в итоговом лабораторном журнале. WUE в этом опыте не измерялась.
   </div>
 
   <div class="footer-sig">
@@ -451,9 +454,9 @@ html += '''
         <th style="width:68px; background:#047857;">FW факт.<br>(M₁ - M₀, г)</th>
         <th style="width:55px;">FW листа<br>(г, опция)</th>
         <th style="width:55px;">FW стебля<br>(г, опция)</th>
-        <th style="width:72px;">M₂ тара + DW<br>(сухая, г)</th>
-        <th style="width:68px; background:#047857;">DW факт.<br>(M₂ - M₀, мг)</th>
-        <th style="width:55px; background:#b45309;">DM факт.<br>(DW/FW, %)</th>
+        <th style="width:72px;">M₂ тара + масса после 12 ч<br>(г)</th>
+        <th style="width:68px; background:#047857;">Масса после 12 ч<br>(M₂ - M₀, г)</th>
+        <th style="width:55px; background:#b45309;">Потеря массы при сушке<br>(%, расчёт)</th>
         <th>Примечания и особые отметки<br>(дефекты, тургор, краевой ожог)</th>
       </tr>
     </thead>
@@ -517,8 +520,8 @@ html += '''
 
   <div class="footer-sig">
     <div><strong>Срезку и взвешивание FW провел (Оператор):</strong> <span class="sig-line"></span> / ___________________ / Время: ___:___</div>
-    <div><strong>Сушку и взвешивание DW провел (Лаборант):</strong> <span class="sig-line"></span> / ___________________ / Дата: ___.___.2026</div>
-    <div><strong>Расчет DM% проверил (Агроном-исследователь):</strong> <span class="sig-line"></span> / ___________________ /</div>
+    <div><strong>Массу после 12 ч сушки записал:</strong> <span class="sig-line"></span> / ___________________ / Дата: ___.___.2026</div>
+    <div><strong>Расчёт изменения массы проверил:</strong> <span class="sig-line"></span> / ___________________ /</div>
   </div>
 </div>
 </body>
