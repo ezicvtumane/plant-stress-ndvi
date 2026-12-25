@@ -70,3 +70,16 @@ def test_cwsi_physical_boundary_limits():
 def test_cwsi_chart_exists():
     assert os.path.exists(CHART_PATH), f"График {CHART_PATH} не найден"
     assert os.path.getsize(CHART_PATH) > 50000, "Файл графика подозрительно мал (< 50 Кб)"
+
+def test_uti120s_emissivity_matches_recorded_device_setting():
+    """Программные значения эмиссии синхронизированы с настройкой дисплея UTi120S ε=0.96."""
+    from src import config
+    from core.wave2_manager import WAVE2_EXPERIMENT_META
+
+    assert config.LEAF_EMISSIVITY == pytest.approx(0.96)
+    assert WAVE2_EXPERIMENT_META["emissivity_lwir"] == pytest.approx(0.96)
+
+    protocol_path = os.path.join(BASE_DIR, "docs", "wave2", "PROTOCOL_WAVE2_CUCUMBER.md")
+    protocol = open(protocol_path, encoding="utf-8").read()
+    assert "ε = 0.96" in protocol
+    assert "ε = 0.98" not in protocol
