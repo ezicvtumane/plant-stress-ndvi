@@ -207,7 +207,7 @@ def make_animation(theme="dark"):
     Generates a 1920x1080 30fps animated MP4 video clip (~7 seconds)
     showing:
       Phase 1 (0-2s): Axes appear and curves draw smoothly from Day 1 to Day 11.
-      Phase 2 (2-4s): 36–40-hour thermal lead window highlights and glows.
+      Phase 2 (2-4s): the latent response phase highlights and glows.
       Phase 3 (4-7s): Annotations and arrows pulse into view.
     """
     video_out = output_dir / "video_cwsi_vs_ndvi_animated.mp4"
