@@ -23,7 +23,9 @@ for idx, row in df.iterrows():
     cwsi = analyzer.compute_cwsi(row['T_Leaf_C'], row['T_Air_C'], vpd=row['VPD_kPa'])
     cwsi_list.append(cwsi)
 df['CWSI'] = cwsi_list
-df['Day'] = (df.index // 5) + 1
+df["Date"] = pd.to_datetime(df["Timestamp"].astype(str).str[:10], errors="coerce")
+df = df.dropna(subset=["Date"]).copy()
+df["Day"] = (df["Date"] - df["Date"].min()).dt.days + 1
 
 # Extract Drought cohort
 drought = df[df['Group'] == 'Засуха'].sort_values('Day').reset_index(drop=True)
@@ -92,7 +94,7 @@ def make_chart(theme="dark"):
 
     # 2. CWSI Threshold line (CWSI = 0.5)
     ax1.axhline(0.5, color=red_line, linestyle=":", linewidth=2.2, alpha=0.7, zorder=2)
-    ax1.text(0.7, 0.525, "Порог стресса: CWSI ≥ 0.5 (Устьичный коллапс)", 
+    ax1.text(0.7, 0.525, "Ориентир CWSI = 0.5 (расчётный, не порог полива)", 
              color=red_line, fontsize=12, fontweight="bold", alpha=0.95, zorder=5)
 
     # 3. Plot CWSI Curve (Left Axis)
@@ -127,7 +129,7 @@ def make_chart(theme="dark"):
 
     # NDVI Threshold line (NDVI = 0.70)
     ax2.axhline(0.70, color=blue_line, linestyle=":", linewidth=2.2, alpha=0.7, zorder=2)
-    ax2.text(11.3, 0.675, "Оптический оптимум: NDVI ≥ 0.70", 
+    ax2.text(11.3, 0.675, "Справочная линия NDVI_instr = 0.70", 
              color=blue_line, fontsize=12, fontweight="bold", alpha=0.95, zorder=5, ha="right")
 
     # Plot NDVI Curve
@@ -137,7 +139,7 @@ def make_chart(theme="dark"):
 
     # 5. Highlight Unified Banner inside 36–40-hour lead window (Top Center)
     banner_x = 5.5
-    banner_text = "⚡ ТЕПЛОВОЙ СИГНАЛ ОПЕРЕДИЛ NDVI НА 36–40 ЧАСОВ\nЛатентная фаза: устьица закрыты, лист греется, но хлорофилл еще интактен!"
+    banner_text = "ТЕМПЕРАТУРНЫЙ СИГНАЛ ОПЕРЕДИЛ СНИЖЕНИЕ NDVI_instr НА 36–40 ч\nНаблюдение пилотной серии на горохе (одна кассета на режим)"
     ax1.text(banner_x, 1.16, banner_text, 
              color="#F59E0B" if theme == "dark" else "#B45309",
              fontsize=13.5, fontweight="bold", ha="center", va="center", multialignment="center",
@@ -146,7 +148,7 @@ def make_chart(theme="dark"):
 
     # 6. Annotation 1: CWSI surge (Day 4 -> Day 6)
     # Position in clear space at (x=2.2, y=0.36) pointing to (5.85, 0.55)
-    ax1.annotate("Резкий взлет CWSI (0.29 → 1.00)\nСмыкание устьиц, остановка транспирации",
+    ax1.annotate("CWSI_instr вырос в расчётной модели\nИндекс служит дополнительным описанием отклика",
                  xy=(5.85, 0.55), xytext=(2.2, 0.36),
                  arrowprops=dict(facecolor=red_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                  fontsize=12, fontweight="bold", color=red_line,
@@ -155,7 +157,7 @@ def make_chart(theme="dark"):
 
     # 7. Annotation 2: NDVI inertia (Days 4 - 7)
     # Position on right side at (x=8.2, y=0.88 on ax2) pointing to Day 7 NDVI (7.1, 0.79)
-    ax2.annotate("NDVI стабилен (0.75 – 0.81)\nОптика «не видит» скрытый стресс",
+    ax2.annotate("NDVI_instr оставался около 0.75–0.81\nв ранней части этой серии",
                  xy=(7.1, 0.79), xytext=(8.1, 0.88),
                  arrowprops=dict(facecolor=blue_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                  fontsize=12, fontweight="bold", color=blue_line,
@@ -164,7 +166,7 @@ def make_chart(theme="dark"):
 
     # 8. Annotation 3: Late NDVI drop (Day 8 - 9)
     # Position below Day 9 (x=8.6, y=0.525 on ax2) pointing to (9.0, 0.622)
-    ax2.annotate("Запоздалый спад NDVI (до 0.62)\nНекроз и необратимое увядание",
+    ax2.annotate("Позднее снижение NDVI_instr до 0.62\nв когорте засухи",
                  xy=(9.0, 0.622), xytext=(8.6, 0.525),
                  arrowprops=dict(facecolor=blue_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                  fontsize=12, fontweight="bold", color=blue_line,
@@ -182,14 +184,14 @@ def make_chart(theme="dark"):
     # Super Title & Subtitle at Top
     fig.text(0.5, 0.952, "ФИЗИОЛОГИЧЕСКАЯ АСИНХРОНИЯ: ТЕРМИЧЕСКИЙ vs СПЕКТРАЛЬНЫЙ СИГНАЛ", 
              fontsize=21, fontweight="heavy", color=text_color, ha="center")
-    fig.text(0.5, 0.918, "Динамика ранней реакции устьичного аппарата (CWSI) относительно оптического индекса (NDVI)", 
+    fig.text(0.5, 0.918, "Расчётный CWSI и NDVI_instr в пилотной серии на горохе", 
              fontsize=14, color=subtext_color, ha="center", fontweight="medium")
 
     # Unified Bottom Status HUD
     hud_y = 0.045
     hud_text = (
-        "  ●  КРАСНАЯ КРИВАЯ: CWSI (Тепловизор + SHT30) — Стресс на 4–5 сутки      │      "
-        "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 36–40 ч)  "
+        "  ●  КРАСНАЯ КРИВАЯ: ориентировочный CWSI — температурный отклик      │      "
+        "■  СИНЯЯ КРИВАЯ: NDVI_instr (NoIR 660/850 нм) — позднее снижение в этой серии  "
     )
     fig.text(0.5, hud_y, hud_text,
              fontsize=12, fontweight="bold", color=text_color,
