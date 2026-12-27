@@ -109,7 +109,7 @@ def make_chart(theme="dark"):
                    fontsize=16, fontweight="bold", color=red_line, labelpad=12)
     ax1.set_ylim(-0.06, 1.28)
     ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax1.set_yticklabels(["0.0\n(Норма)", "0.2", "0.4", "0.6\n(Стресс)", "0.8", "1.0\n(Увядание)"], 
+    ax1.set_yticklabels(["0.0", "0.2", "0.4", "0.6", "0.8", "1.0"], 
                         fontsize=12.5, color=red_line, fontweight="bold")
     ax1.tick_params(axis='y', colors=red_line, labelsize=12.5)
     ax1.tick_params(axis='x', colors=text_color, labelsize=13)
@@ -124,7 +124,7 @@ def make_chart(theme="dark"):
     ax2.set_ylim(0.48, 0.98)
     ax2.set_yticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
     ax2.tick_params(axis='y', colors=blue_line, labelsize=12.5)
-    ax2.set_ylabel("Спектральный вегетационный индекс NDVI", 
+    ax2.set_ylabel("Инструментальный спектральный индекс NDVI_instr", 
                    fontsize=16, fontweight="bold", color=blue_line, labelpad=14)
 
     # NDVI Threshold line (NDVI = 0.70)
@@ -182,7 +182,7 @@ def make_chart(theme="dark"):
         spine.set_linewidth(1.5)
 
     # Super Title & Subtitle at Top
-    fig.text(0.5, 0.952, "ФИЗИОЛОГИЧЕСКАЯ АСИНХРОНИЯ: ТЕРМИЧЕСКИЙ vs СПЕКТРАЛЬНЫЙ СИГНАЛ", 
+    fig.text(0.5, 0.952, "ТЕМПЕРАТУРНЫЙ И СПЕКТРАЛЬНЫЙ ОТКЛИКИ: ПИЛОТ НА ГОРОХЕ", 
              fontsize=21, fontweight="heavy", color=text_color, ha="center")
     fig.text(0.5, 0.918, "Расчётный CWSI и NDVI_instr в пилотной серии на горохе", 
              fontsize=14, color=subtext_color, ha="center", fontweight="medium")
@@ -273,7 +273,7 @@ def make_animation(theme="dark"):
                        fontsize=16, fontweight="bold", color=red_line, labelpad=12)
         ax1.set_ylim(-0.06, 1.28)
         ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-        ax1.set_yticklabels(["0.0\n(Норма)", "0.2", "0.4", "0.6\n(Стресс)", "0.8", "1.0\n(Увядание)"], 
+        ax1.set_yticklabels(["0.0", "0.2", "0.4", "0.6", "0.8", "1.0"], 
                             fontsize=12.5, color=red_line, fontweight="bold")
         ax1.tick_params(axis='y', colors=red_line, labelsize=12.5)
         ax1.tick_params(axis='x', colors=text_color, labelsize=13)
@@ -286,7 +286,7 @@ def make_animation(theme="dark"):
         ax2.set_ylim(0.48, 0.98)
         ax2.set_yticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
         ax2.tick_params(axis='y', colors=blue_line, labelsize=12.5)
-        ax2.set_ylabel("Спектральный вегетационный индекс NDVI", 
+        ax2.set_ylabel("Инструментальный спектральный индекс NDVI_instr", 
                        fontsize=16, fontweight="bold", color=blue_line, labelpad=14)
 
         ax2.axhline(0.70, color=blue_line, linestyle=":", linewidth=2.2, alpha=0.7, zorder=2)
@@ -324,21 +324,21 @@ def make_animation(theme="dark"):
 
         # Annotations when progress >= 0.7
         if annot_prog > 0.3:
-            ax1.annotate("Резкий взлет CWSI (0.29 → 1.00)\nСмыкание устьиц, остановка транспирации",
+            ax1.annotate("CWSI_instr изменился в расчётной модели\nЭто дополнительный описательный показатель",
                          xy=(5.85, 0.55), xytext=(2.2, 0.36),
                          arrowprops=dict(facecolor=red_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                          fontsize=12, fontweight="bold", color=red_line,
                          bbox=dict(boxstyle="round,pad=0.45", facecolor=card_bg, edgecolor=red_line, linewidth=1.8),
                          zorder=12)
 
-            ax2.annotate("NDVI стабилен (0.75 – 0.81)\nОптика «не видит» скрытый стресс",
+            ax2.annotate("NDVI_instr оставался около 0.75–0.81\nв ранней части этой пилотной серии",
                          xy=(7.1, 0.79), xytext=(8.1, 0.88),
                          arrowprops=dict(facecolor=blue_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                          fontsize=12, fontweight="bold", color=blue_line,
                          bbox=dict(boxstyle="round,pad=0.45", facecolor=card_bg, edgecolor=blue_line, linewidth=1.8),
                          zorder=12)
 
-            ax2.annotate("Запоздалый спад NDVI (до 0.62)\nНекроз и необратимое увядание",
+            ax2.annotate("Позднее снижение NDVI_instr до 0.62\nв когорте засухи",
                          xy=(9.0, 0.622), xytext=(8.6, 0.525),
                          arrowprops=dict(facecolor=blue_line, edgecolor="#FFFFFF", shrink=0.08, width=2.5, headwidth=9),
                          fontsize=12, fontweight="bold", color=blue_line,
@@ -352,14 +352,14 @@ def make_animation(theme="dark"):
             spine.set_color(border_color)
             spine.set_linewidth(1.5)
 
-        fig.text(0.5, 0.952, "ФИЗИОЛОГИЧЕСКАЯ АСИНХРОНИЯ: ТЕРМИЧЕСКИЙ vs СПЕКТРАЛЬНЫЙ СИГНАЛ", 
+        fig.text(0.5, 0.952, "ТЕМПЕРАТУРНЫЙ И СПЕКТРАЛЬНЫЙ ОТКЛИКИ: ПИЛОТ НА ГОРОХЕ", 
                  fontsize=21, fontweight="heavy", color=text_color, ha="center")
-        fig.text(0.5, 0.918, "Динамика ранней реакции устьичного аппарата (CWSI) относительно оптического индекса (NDVI)", 
+        fig.text(0.5, 0.918, "Расчётный CWSI и инструментальный индекс NDVI_instr в пилотной серии", 
                  fontsize=14, color=subtext_color, ha="center", fontweight="medium")
 
         hud_text = (
-            "  ●  КРАСНАЯ КРИВАЯ: CWSI (Тепловизор + SHT30) — Стресс на 4–5 сутки      │      "
-            "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 36–40 ч)  "
+            "  ●  КРАСНАЯ КРИВАЯ: ориентировочный CWSI по температурным данным      │      "
+            "■  СИНЯЯ КРИВАЯ: NDVI_instr (NoIR 660/850 нм) — позднее снижение в этой серии  "
         )
         fig.text(0.5, 0.045, hud_text,
                  fontsize=12, fontweight="bold", color=text_color,
