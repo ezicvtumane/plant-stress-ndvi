@@ -16,14 +16,10 @@ logger = logging.getLogger(__name__)
 
 class ThermalAnalyzer:
     """
-    Analyzes thermograms and thermal metrics from UNI-T UTi120S (NETD < 0.06 °C, recorded device emissivity e = 0.96).
-    Calculates:
-      1. Leaf-to-air temperature differential: Delta_T = T_leaf - T_air
-      2. Crop Water Stress Index (CWSI):
-         CWSI = (T_leaf - T_wet) / (T_dry - T_wet)
-         - Cancels out absolute sensor bias (+/- 2 deg C) of the microbolometer.
-         - CWSI ~ 0.0: Fully open stomata, optimal transpiration.
-         - CWSI ~ 1.0: Complete stomatal closure, acute stress.
+    Calculates the leaf-to-air temperature difference and an exploratory CWSI estimate.
+    CWSI is normalized between the selected wet and dry reference temperatures. It is
+    not a direct measurement of stomatal aperture, transpiration rate or water use.
+    The interpretation depends on the quality of the reference temperatures.
     """
 
     def __init__(self, emissivity: float = config.LEAF_EMISSIVITY):
@@ -38,15 +34,12 @@ class ThermalAnalyzer:
         vpd: Optional[float] = None
     ) -> float:
         """
-        Calculates normalized empirical Crop Water Stress Index (CWSI_instr in [0.0, 1.0]).
-        If reference targets are not measured directly:
-          - If VPD is available: 3-point OLS Stand #0 NWSB fit from CALIBRATION.md:
-            Delta_T_wet = IDSO_NWSB_INTERCEPT - IDSO_NWSB_SLOPE * VPD
-            (a=0.3703, b=1.2494, R^2=0.9562; replaces unverified legacy constants
-            a=0.24, b=1.20, claimed R^2=0.985 / actual R^2=0.9351.)
-          - Otherwise: T_wet = T_air - 3.2 °C (standard fallback baseline)
-          - T_dry = T_air + IDSO_DELTA_T_DRY (+1.50 °C from 1-point Oleum Vaselini test)
-        Exploratory indicator only; not suitable for standalone confirmatory inference.
+        Calculates an exploratory CWSI estimate in [0, 1].
+        The wet baseline is estimated from the three-point Stand #0 regression when VPD
+        is available; otherwise a fixed air-temperature offset is used. The dry baseline
+        defaults to a one-point vaseline test reference. These are approximate reference
+        values, not a full calibration. Treat the result as a descriptive indicator only;
+        it must not be used by itself to make an irrigation decision.
         """
         if t_wet is not None:
             tw = t_wet
@@ -76,10 +69,11 @@ class ThermalAnalyzer:
         vpd: Optional[float] = None
     ) -> Dict[str, Any]:
         """
-        Computes Delta_T and CWSI from calibrated radiometer readings and SHT30 air metrics.
+        Computes Delta_T and an exploratory CWSI estimate from entered temperatures.
         """
         delta_t = t_leaf - t_air
         cwsi = self.compute_cwsi(t_leaf, t_air, t_wet, t_dry, vpd=vpd)
+        # Heuristic alert flag only. It is not a direct measurement of stomatal closure.
         is_transpiration_depressed = cwsi >= 0.45 or delta_t >= -0.5
 
         return {
