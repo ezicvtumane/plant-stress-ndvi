@@ -225,7 +225,7 @@
 | **Расчётная потеря массы после 12 ч сушки относительно FW** | 91.21 ± 0.26% | **91.26 ± 0.41%** | 90.45 ± 0.55% | Описательный расчёт; не измеряет полное содержание воды |
 | **Расчётная доза полива / масса после сушки на 1 мл дозы (X0: 28.1 мл)** | 289.0 мл / 2.491 мг/мл | 272.1 мл / **2.536 мг/мл** | 273.4 мл / 2.195 мг/мл | Вспомогательное отношение по расчётной дозе; это не измерение фактического водопотребления |
 
-Подробные отчёты и первичный журнал: [`measurements_wave2.csv`](data/experiments/exp_1792918800/measurements_wave2.csv), [`docs/wave2/WAVE2_FINAL_SUMMARY.md`](docs/wave2/WAVE2_FINAL_SUMMARY.md), [`docs/wave2/ANOVA_LATEST_REPORT.md`](docs/wave2/ANOVA_LATEST_REPORT.md).
+Фактическое водопотребление и WUE в опыте не измерялись: в журнале сохранены расчётные дозы полива. Подробные отчёты и первичный журнал: [`measurements_wave2.csv`](data/experiments/exp_1792918800/measurements_wave2.csv), [`docs/wave2/WAVE2_FINAL_SUMMARY.md`](docs/wave2/WAVE2_FINAL_SUMMARY.md), [`docs/wave2/ANOVA_LATEST_REPORT.md`](docs/wave2/ANOVA_LATEST_REPORT.md).
 
 ### Проверка 4: 4-канальная верификация хлороза и границ сегментации (`spectral_demo`)
 
