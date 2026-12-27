@@ -32,7 +32,7 @@ class CameraV4L2:
             self.cap = cv2.VideoCapture(self.camera_idx, backend)
             
             if not self.cap.isOpened():
-                logger.warning("Could not open camera at index %d. Simulation frames will be generated.", self.camera_idx)
+                logger.warning("Could not open camera at index %d; capture is unavailable.", self.camera_idx)
                 self.is_connected = False
                 return
 
@@ -51,13 +51,12 @@ class CameraV4L2:
             logger.info("Camera %d initialized with manual exposure=%d, auto_wb=%d",
                         self.camera_idx, config.CAMERA_EXPOSURE_VALUE, config.CAMERA_AUTO_WB)
         except Exception as e:
-            logger.warning("Camera initialization exception: %s. Using simulation mode.", e)
+            logger.warning("Camera initialization failed: %s. Capture is unavailable.", e)
             self.is_connected = False
 
     def capture_frame(self, flush_frames: int = 2) -> np.ndarray:
         """
-        Captures a single grayscale frame, flushing older buffered frames
-        to guarantee instant optical response.
+        Captures a frame after discarding older buffered frames, if available.
         """
         if not self.is_connected or self.cap is None:
             raise RuntimeError(f"V4L2 camera {self.camera_idx} is not connected or initialized.")
