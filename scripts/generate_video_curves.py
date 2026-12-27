@@ -82,7 +82,7 @@ def make_chart(theme="dark"):
     ax1 = fig.add_axes([0.08, 0.16, 0.83, 0.65])
     ax1.set_facecolor(bg_color)
 
-    # 1. Highlight 48-Hour Anticipation Window (Day 4 to Day 7)
+    # 1. Highlight the observed 36–40-hour thermal lead over the NDVI decline
     window_start = 3.6
     window_end = 7.4
     ax1.axvspan(window_start, window_end, color=window_bg, alpha=window_alpha, zorder=1)
@@ -135,9 +135,9 @@ def make_chart(theme="dark"):
              markerfacecolor=blue_point, markeredgecolor="#FFFFFF", markeredgewidth=2.2,
              zorder=7)
 
-    # 5. Highlight Unified Banner inside 48-hour Window (Top Center)
+    # 5. Highlight Unified Banner inside 36–40-hour lead window (Top Center)
     banner_x = 5.5
-    banner_text = "⚡ АСИНХРОНИЯ В ОПЫТЕ: ДО 48 ЧАСОВ\nЛатентная фаза: устьица закрыты, лист греется, но хлорофилл еще интактен!"
+    banner_text = "⚡ ТЕПЛОВОЙ СИГНАЛ ОПЕРЕДИЛ NDVI НА 36–40 ЧАСОВ\nЛатентная фаза: устьица закрыты, лист греется, но хлорофилл еще интактен!"
     ax1.text(banner_x, 1.16, banner_text, 
              color="#F59E0B" if theme == "dark" else "#B45309",
              fontsize=13.5, fontweight="bold", ha="center", va="center", multialignment="center",
@@ -189,7 +189,7 @@ def make_chart(theme="dark"):
     hud_y = 0.045
     hud_text = (
         "  ●  КРАСНАЯ КРИВАЯ: CWSI (Тепловизор + SHT30) — Стресс на 4–5 сутки      │      "
-        "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 48 ч)  "
+        "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 36–40 ч)  "
     )
     fig.text(0.5, hud_y, hud_text,
              fontsize=12, fontweight="bold", color=text_color,
@@ -207,7 +207,7 @@ def make_animation(theme="dark"):
     Generates a 1920x1080 30fps animated MP4 video clip (~7 seconds)
     showing:
       Phase 1 (0-2s): Axes appear and curves draw smoothly from Day 1 to Day 11.
-      Phase 2 (2-4s): Amber 48-hour window highlights and glows.
+      Phase 2 (2-4s): 36–40-hour thermal lead window highlights and glows.
       Phase 3 (4-7s): Annotations and arrows pulse into view.
     """
     video_out = output_dir / "video_cwsi_vs_ndvi_animated.mp4"
@@ -313,7 +313,7 @@ def make_animation(theme="dark"):
             
         # Top banner
         if window_alpha_prog > 0.2:
-            banner_text = "⚡ АСИНХРОНИЯ В ОПЫТЕ: ДО 48 ЧАСОВ\nЛатентная фаза: устьица закрыты, лист греется, но хлорофилл еще интактен!"
+            banner_text = "⚡ ТЕПЛОВОЙ СИГНАЛ ОПЕРЕДИЛ NDVI НА 36–40 ЧАСОВ\nЛатентная фаза: устьица закрыты, лист греется, но хлорофилл еще интактен!"
             ax1.text(5.5, 1.16, banner_text, 
                      color="#F59E0B",
                      fontsize=13.5, fontweight="bold", ha="center", va="center", multialignment="center",
@@ -357,7 +357,7 @@ def make_animation(theme="dark"):
 
         hud_text = (
             "  ●  КРАСНАЯ КРИВАЯ: CWSI (Тепловизор + SHT30) — Стресс на 4–5 сутки      │      "
-            "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 48 ч)  "
+            "■  СИНЯЯ КРИВАЯ: NDVI (NoIR 660/850 нм) — Реакция лишь на 8–9 сутки (Δt = 36–40 ч)  "
         )
         fig.text(0.5, 0.045, hud_text,
                  fontsize=12, fontweight="bold", color=text_color,
