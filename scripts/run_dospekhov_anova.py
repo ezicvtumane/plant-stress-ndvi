@@ -478,25 +478,31 @@ def format_anova_report(df: pd.DataFrame, is_synthetic: bool = False) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Автоматический расчет Two-Way ANOVA по Доспехову с тестом Тьюки")
-    parser.add_argument("--input", "-i", type=str, default=None, help="Путь к файлу CSV с результатами среза (20 растений)")
+    parser.add_argument("--input", "-i", type=str, default=None, help="Путь к CSV с 18 фактическими наблюдениями GRCBD")
+    parser.add_argument("--mock-demo", action="store_true", help="Явно запустить демонстрацию на синтетическом шаблоне; не использовать как результат опыта")
     parser.add_argument("--outdir", "-o", type=str, default="docs/wave2/anova_results", help="Папка для сохранения результатов")
     args = parser.parse_args()
     
-    if args.input and os.path.exists(args.input):
-        print(f"Загрузка пользовательских данных: {args.input}")
-        df = pd.read_csv(args.input, comment="#")
-    else:
-        print("Используется синтетический эталонный шаблон огурца «Каскад» (18 GRCBD + C20)...")
+    if args.input and args.mock_demo:
+        parser.error("Укажите либо --input с реальными данными, либо --mock-demo, но не оба варианта.")
+    if args.mock_demo:
+        print("Запущен демонстрационный расчёт на синтетическом шаблоне; это не результат опыта.")
         df = generate_reference_dataset()
-        # Сохранение эталонного шаблона
         template_csv = os.path.join(args.outdir, "FINAL_HARVEST_TEMPLATE_20PLANTS.csv")
         os.makedirs(args.outdir, exist_ok=True)
         with open(template_csv, "w", newline="", encoding="utf-8") as f_out:
-            f_out.write("# MOCK_PIPELINE_VALIDATION_ONLY: Синтетический шаблон для тестирования модуля ANOVA (натурный срез огурца не проводился)\n")
+            f_out.write("# MOCK_PIPELINE_VALIDATION_ONLY: синтетические данные для теста; не являются результатом сбора урожая\n")
             df.to_csv(f_out, index=False, encoding="utf-8")
-        print(f"[OK] Шаблон для занесения данных среза сохранен: {template_csv}")
-        
-    is_synthetic = (args.input is None or not os.path.exists(str(args.input)))
+        print(f"[OK] Демонстрационный шаблон сохранён: {template_csv}")
+    elif args.input:
+        if not os.path.isfile(args.input):
+            parser.error(f"Файл входных данных не найден: {args.input}")
+        print(f"Загрузка фактических данных: {args.input}")
+        df = pd.read_csv(args.input, comment="#")
+    else:
+        parser.error("Нужен --input с фактическим CSV. Для тестирования используйте явный флаг --mock-demo.")
+
+    is_synthetic = bool(args.mock_demo)
     # Формирование отчета
     report_text = format_anova_report(df, is_synthetic=is_synthetic)
     report_path = os.path.join(args.outdir, "DOSPEKHOV_ANOVA_REPORT.txt")

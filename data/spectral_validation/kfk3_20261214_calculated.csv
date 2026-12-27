@@ -1,5 +1,0 @@
-variant,sample,A665_used,A649_used,A750,chlorophyll_a_mg_L_extract,chlorophyll_b_mg_L_extract,total_chlorophyll_mg_L_extract,interpretation
-raw_A_after_ethanol_zero,healthy,0.484,0.236,0.002,5.271,2.410,7.682,"Primary calculation from sample absorbance readings after zeroing with 96% ethanol before each measurement"
-raw_A_after_ethanol_zero,chlorosis,0.078,0.048,0.019,0.792,0.646,1.438,"Primary calculation from sample absorbance readings after zeroing with 96% ethanol before each measurement"
-A750_subtracted_sensitivity_check,healthy,0.482,0.234,0.002,5.256,2.374,7.630,"Exploratory A750 sensitivity check only; not a second independent measurement"
-A750_subtracted_sensitivity_check,chlorosis,0.059,0.029,0.019,0.641,0.300,0.941,"Exploratory A750 sensitivity check only; not a second independent measurement"
