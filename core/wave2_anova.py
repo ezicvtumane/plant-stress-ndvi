@@ -979,14 +979,7 @@ def analyze_wave2_dataset(
                 f"| Доли ценоза: {wc['Control']['cohort_ratio']:.2f} / {wc['Prevention']['cohort_ratio']:.2f} / {wc['Reaction']['cohort_ratio']:.2f} % "
                 f"| — | — | — | — | — | — | — | — |"
             ),
-            (
-                f"| **Вспомогательное отношение массы после 12 ч сушки к расчётной дозе** | мг/мл; не WUE и не измерение водопотребления "
-                f"| {wp['Control']['dw_mg_per_ml']:.3f} мг/мл "
-                f"| **{wp['Prevention']['dw_mg_per_ml']:.3f} мг/мл** "
-                f"| {wp['Reaction']['dw_mg_per_ml']:.3f} мг/мл "
-                f"| Σ доз: {wp['Control']['sum_water_ml']:.1f} / {wp['Prevention']['sum_water_ml']:.1f} / {wp['Reaction']['sum_water_ml']:.1f} мл "
-                f"| — | — | — | — | — | — | — | — |"
-            ),
+            "| **WUE** не рассчитывалась: фактическое водопотребление не измерялось; расчётные дозы полива не заменяют это измерение.",
             "",
             "#### Апостериорные парные сравнения Тьюки HSD (Tukey HSD) для FW и массы после 12 ч сушки",
             "",
