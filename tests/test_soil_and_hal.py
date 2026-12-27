@@ -125,6 +125,7 @@ def test_hal_and_climate_no_synthetic_fallbacks_on_failure(monkeypatch):
     monkeypatch.setattr("src.sensors_ads1115.SoilMoistureReader", _boom)
     assert hal.RealADS1115()._read_sync("Контроль", allow_all_cohorts=True) == (None, None)
     assert asyncio.run(hal.MockADS1115().read_moisture("Контроль", allow_all_cohorts=True)) == (None, None)
+    assert asyncio.run(hal.MockSHT30().read_climate()) == (None, None, None)
 
     monkeypatch.setattr(web_station, "get_windowsill_climate", lambda: {"is_live": False})
     monkeypatch.setattr("core.xiaomi_climate.get_windowsill_climate", lambda *a, **kw: {"is_live": False})

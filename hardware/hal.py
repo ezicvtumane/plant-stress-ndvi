@@ -45,8 +45,9 @@ class RealSHT30(ClimateSensor):
 
 class MockSHT30(ClimateSensor):
     async def read_climate(self) -> Tuple[Optional[float], Optional[float], Optional[float]]:
-        # Детерминированный стендовый режим для отладки UI без записи в исследовательский датасет
-        return 24.0, 60.0, 3.30
+        # На компьютере без физического SHT30 измерение отсутствует.
+        # Не подставляем демонстрационные числа в журнал эксперимента.
+        return None, None, None
 
 
 # --- Soil Sensor ---

@@ -360,7 +360,7 @@ def handle_batch_link_thermal():
             t_val = s['user_t_leaf']
         else:
             t_val, ocr_valid = extract_temp(thumb_path) if os.path.exists(thumb_path) else (None, False)
-        if t_val is None: t_val = round(s['t_air'] + 0.5, 1)
+        # Если OCR не прочитал температуру, оставляем поле пустым для ручного ввода.
         
         detected_id = s.get('aruco_id')
         assigned_id = None
@@ -374,7 +374,7 @@ def handle_batch_link_thermal():
             'thermal_filename': fname,
             'thermal_thumb': thumb_jpg,
             'thermal_thumb_url': f'/static/uti_cache/{thumb_jpg}',
-            't_ocr': t_val,
+            't_ocr': t_val if t_val is not None else '',
             'dt_str': format_ru_dt(mtime),
             'detected_id': detected_id,
             'assigned_id': assigned_id
@@ -417,8 +417,8 @@ async def handle_batch_save_manual(request: Request):
 
         t_raw = form.get(f't_leaf_{i}', '')
         t_l_val = str(t_raw).strip().replace(',', '.') if str(t_raw).strip() else s.get('user_t_leaf', '')
-        if not t_l_val:
-            t_l_val = str(round(float(s['t_air']), 1))
+        # Не подменяем пропущенную температуру листа температурой воздуха.
+        # Пустое значение останется пропуском до ручного ввода оператором.
 
         pct_raw = form.get(f'pct_soil_{i}', '')
         if str(pct_raw).strip():
@@ -433,20 +433,30 @@ async def handle_batch_save_manual(request: Request):
             s['v_soil'] = ''
 
         delta_t_val = ''
-        base_air_t = float(s.get('t_air_win') or s.get('t_air', 24.5))
-        base_rh_air = float(s.get('rh_air_win') or s.get('rh_air', 55.0))
-        if t_l_val:
+        air_raw = s.get('t_air_win') if s.get('t_air_win') is not None else s.get('t_air')
+        rh_raw = s.get('rh_air_win') if s.get('rh_air_win') is not None else s.get('rh_air')
+        try:
+            base_air_t = float(air_raw) if air_raw not in (None, '') else None
+        except (TypeError, ValueError):
+            base_air_t = None
+        try:
+            base_rh_air = float(rh_raw) if rh_raw not in (None, '') else None
+        except (TypeError, ValueError):
+            base_rh_air = None
+        if t_l_val and base_air_t is not None:
             try:
                 dt = round(float(t_l_val) - base_air_t, 1)
                 delta_t_val = str(dt)
-            except Exception:
+            except (TypeError, ValueError):
                 pass
 
         records_to_save.append({
             'cid': cid,
             'row': [
                 meas_id, ts_display, group_name, w_val,
-                base_air_t, base_rh_air, s['v_soil'], s['pct_soil'],
+                base_air_t if base_air_t is not None else '',
+                base_rh_air if base_rh_air is not None else '',
+                s['v_soil'], s['pct_soil'],
                 t_l_val, delta_t_val, s['vpd'],
                 s['mean_ndvi'], s['std_ndvi'], s.get('leaf_area_cm2', ''),
                 s['opt_file'], '',

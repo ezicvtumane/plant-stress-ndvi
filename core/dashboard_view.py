@@ -484,7 +484,7 @@ def build_batch_verify_view(batch_state: dict, t_now: int) -> dict:
                     <div style="display:flex; flex-direction:column;">
                         <div style="height:22px; display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
                             <label style="font-size:11px; font-weight:700; color:#334155; white-space:nowrap; margin:0;">🌡️ T листа (°C):</label>
-                            <span style="font-size:9.5px; color:#0284c7; background:#e0f2fe; padding:1px 5px; border-radius:3px; font-weight:700; white-space:nowrap;">OCR {item['t_ocr']}°</span>
+                            <span style="font-size:9.5px; color:#0284c7; background:#e0f2fe; padding:1px 5px; border-radius:3px; font-weight:700; white-space:nowrap;">{('OCR ' + str(item['t_ocr']) + '°') if item['t_ocr'] != '' else 'OCR: нет данных'}</span>
                         </div>
                         <input type="number" step="0.1" name="t_leaf_{i}" id="t_leaf_{i}" value="{item['t_ocr']}" required style="height:38px; width:100%; padding:6px 10px; font-size:13px; font-weight:700; border:1.5px solid #0284c7; border-radius:6px; box-sizing:border-box; text-align:center; background:#ffffff;">
                         <div style="height:22px; margin-top:4px; display:flex; gap:2px;">
