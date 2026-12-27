@@ -82,7 +82,7 @@ def make_chart(theme="dark"):
     ax1 = fig.add_axes([0.08, 0.16, 0.83, 0.65])
     ax1.set_facecolor(bg_color)
 
-    # 1. Highlight the observed 36–40-hour thermal lead over the NDVI decline
+    # 1. Highlight the latent phase between the thermal rise and later NDVI decline
     window_start = 3.6
     window_end = 7.4
     ax1.axvspan(window_start, window_end, color=window_bg, alpha=window_alpha, zorder=1)
