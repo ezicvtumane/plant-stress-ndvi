@@ -268,7 +268,7 @@ draw.rounded_rectangle(
     width=2
 )
 
-footer_text = "🏆 ИТОГ: Пилот (горох): +35.8% сырой биомассы (тренд p = 0.256, d = 0.56; защита от некроза p = 0.025) при упреждении 36–48 ч"
+footer_text = "🏆 ИТОГ: Пилот (горох): +35.8% сырой биомассы (тренд p = 0.256, d = 0.56; защита от некроза p = 0.025) тепловой сигнал опередил NDVI на 36–40 ч"
 draw.text((WIDTH // 2, footer_y + footer_h // 2), footer_text, fill=(255, 255, 255), font=font_footer, anchor="mm")
 
 # Save Static Images
