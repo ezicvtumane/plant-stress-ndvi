@@ -168,7 +168,7 @@ def get_relay_controller() -> RelayController:
 
 # --- Experimental irrigation pump relay ---
 class ExperimentalPumpRelay:
-    """Optional relay output for a short, manually triggered pump demonstration."""
+    """Legacy Orange Pi GPIO relay path; it does not control the ESP32-C3 pump installation."""
     MAX_RUN_SECONDS = 5
 
     def __init__(self):
@@ -229,8 +229,8 @@ class ExperimentalPumpRelay:
     def start(self, seconds=MAX_RUN_SECONDS):
         if not self.available:
             raise RuntimeError(
-                "Выход помпы пока не настроен. Задайте PUMP_GPIO_CHIP и PUMP_GPIO_LINE "
-                "после проверки распиновки Orange Pi."
+                "Legacy GPIO-выход Orange Pi не настроен. Этот класс не управляет помпой на ESP32-C3; "
+                "для неё требуется отдельный интерфейс связи с контроллером."
             )
         from gpiod.line import Value
         duration = max(1, min(int(seconds), self.MAX_RUN_SECONDS))
