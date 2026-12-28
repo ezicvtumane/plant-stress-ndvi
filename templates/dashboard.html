@@ -1233,7 +1233,7 @@ async function refreshPumpStatus() {
                 available: false,
                 message: 'GPIO не настроен',
                 progressPct: 0,
-                hint: 'Задайте PUMP_GPIO_CHIP и PUMP_GPIO_LINE на Orange Pi после проверки gpioinfo',
+                hint: 'Помпа физически установлена на ESP32-C3; связь веб-станции с контроллером ещё не подключена. Старый GPIO-контур Orange Pi её не управляет.',
             });
         }
     } catch (error) {
