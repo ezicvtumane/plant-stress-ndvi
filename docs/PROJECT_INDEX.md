@@ -153,7 +153,9 @@ python web_station.py
 - [docs/wave2/WAVE2_FINAL_SUMMARY.md](wave2/WAVE2_FINAL_SUMMARY.md) — итоговое обсуждение Волны 2.
 - [docs/wave2/ANOVA_LATEST_REPORT.md](wave2/ANOVA_LATEST_REPORT.md) — статистический отчёт.
 - [docs/STATISTICAL_ANALYSIS_SERIES1.md](STATISTICAL_ANALYSIS_SERIES1.md) — статистика пилотной серии.
-- [docs/spectral-validation/](spectral-validation/) — парная проверка листьев/экстрактов и фотометрические материалы.
+- [Парная проверка PlantStation и КФК-3М](spectral-validation/PAIRED_LEAF_EXTRACT_VALIDATION_2026-12-12.md) — исходные показания, формулы и расчёт по одной паре.
+- [Сводная сверка КФК-3М между проектами и конкурсной работой](spectral-validation/KFK3M_RECONCILIATION_2026-12-28.md) — различия наборов коэффициентов, исправление подписи формул и расхождения DOCX/PPTX.
+- [Фотоматериалы КФК-3М](spectral-validation/KFK3_2026-12-14.md) — показания, фото и пересчёт по массе ткани.
 - [CALIBRATION.md](../CALIBRATION.md) — материалы эмпирической калибровки.
 
 ## 6. Инженерные скрипты и тесты
